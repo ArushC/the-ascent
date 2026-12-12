@@ -5,18 +5,26 @@
 
 body {
   margin: 0;
-  min-width: 320px;
+  box-sizing: border-box;
+  min-width: 0;
   min-height: 100vh;
+  min-height: 100dvh;
+  height: 100dvh;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right)
+    env(safe-area-inset-bottom) env(safe-area-inset-left);
   display: flex;
   align-items: center;
   justify-content: center;
   background: var(--game-page);
   color: var(--game-text);
   font-family: sans-serif;
+  overflow: hidden;
 }
 
 main {
   display: flex;
+  width: 100%;
+  height: 100%;
   align-items: center;
   justify-content: center;
 }

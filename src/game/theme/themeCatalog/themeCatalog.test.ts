@@ -57,11 +57,24 @@ describe("themeCatalog", () => {
   it("populates every palette token for each theme", () => {
     for (const option of THEME_OPTIONS) {
       expect(option.label.length).toBeGreaterThan(0);
+      expect(option.pageBackground.length).toBeGreaterThan(0);
 
       for (const token of PALETTE_TOKENS) {
         expect(option.palette[token].length).toBeGreaterThan(0);
       }
     }
+  });
+
+  it("keeps Neon and Ocean previews visually distinct", () => {
+    const neon = THEME_OPTIONS.find((option) => option.id === "neon")!;
+    const ocean = THEME_OPTIONS.find((option) => option.id === "ocean")!;
+    const neonColors = new Set(Object.values(neon.palette));
+    const sharedColors = Object.values(ocean.palette).filter((color) =>
+      neonColors.has(color),
+    );
+
+    expect(sharedColors).toEqual([]);
+    expect(neon.pageBackground).not.toBe(ocean.pageBackground);
   });
 
   it("uses distinct player and platform tokens so previews stay distinguishable", () => {

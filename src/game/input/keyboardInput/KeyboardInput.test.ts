@@ -100,28 +100,14 @@ describe("KeyboardInput", () => {
       shoot: true,
       pauseOrResume: false,
       help: false,
-      powerupShortcuts: {
-        shrink: false,
-        slowMo: false,
-        armor: false,
-        doubleJump: false,
-        bigShot: false,
-        rocket: false,
-      },
+      powerup: false,
     });
     expect(input.consumePhaseKeyPresses()).toEqual({
       start: false,
       shoot: false,
       pauseOrResume: false,
       help: false,
-      powerupShortcuts: {
-        shrink: false,
-        slowMo: false,
-        armor: false,
-        doubleJump: false,
-        bigShot: false,
-        rocket: false,
-      },
+      powerup: false,
     });
   });
 
@@ -198,105 +184,40 @@ describe("KeyboardInput", () => {
       shoot: false,
       pauseOrResume: false,
       help: false,
-      powerupShortcuts: {
-        shrink: false,
-        slowMo: false,
-        armor: false,
-        doubleJump: false,
-        bigShot: false,
-        rocket: false,
-      },
+      powerup: false,
     });
     expect(spaceEvent.preventDefault).not.toHaveBeenCalled();
   });
 
-  it("consumes the Shrink powerup shortcut as an edge-triggered F action", () => {
+  it("consumes the unified powerup shortcut as an edge-triggered E action", () => {
+    const { input, target } = createKeyboardInput();
+
+    target.dispatch("keydown", "KeyE");
+
+    expect(input.consumePhaseKeyPresses().powerup).toBe(true);
+    expect(input.consumePhaseKeyPresses().powerup).toBe(false);
+
+    target.dispatch("keydown", "KeyE");
+
+    expect(input.consumePhaseKeyPresses().powerup).toBe(false);
+
+    target.dispatch("keyup", "KeyE");
+    target.dispatch("keydown", "KeyE");
+
+    expect(input.consumePhaseKeyPresses().powerup).toBe(true);
+  });
+
+  it("does not queue the removed per-powerup shortcuts", () => {
     const { input, target } = createKeyboardInput();
 
     target.dispatch("keydown", "KeyF");
-
-    expect(input.consumePhaseKeyPresses().powerupShortcuts.shrink).toBe(true);
-    expect(input.consumePhaseKeyPresses().powerupShortcuts.shrink).toBe(false);
-  });
-
-  it("consumes the Slow-mo powerup shortcut as an edge-triggered T action", () => {
-    const { input, target } = createKeyboardInput();
-
     target.dispatch("keydown", "KeyT");
-
-    expect(input.consumePhaseKeyPresses().powerupShortcuts.slowMo).toBe(true);
-    expect(input.consumePhaseKeyPresses().powerupShortcuts.slowMo).toBe(false);
-  });
-
-  it("consumes the Armor powerup shortcut as an edge-triggered G action", () => {
-    const { input, target } = createKeyboardInput();
-
     target.dispatch("keydown", "KeyG");
-
-    expect(input.consumePhaseKeyPresses().powerupShortcuts.armor).toBe(true);
-    expect(input.consumePhaseKeyPresses().powerupShortcuts.armor).toBe(false);
-  });
-
-  it("consumes the Double Jump powerup shortcut as an edge-triggered W action", () => {
-    const { input, target } = createKeyboardInput();
-
     target.dispatch("keydown", "KeyW");
-
-    expect(input.consumePhaseKeyPresses().powerupShortcuts.doubleJump).toBe(
-      true,
-    );
-    expect(input.consumePhaseKeyPresses().powerupShortcuts.doubleJump).toBe(
-      false,
-    );
-
-    target.dispatch("keydown", "KeyW");
-
-    expect(input.consumePhaseKeyPresses().powerupShortcuts.doubleJump).toBe(
-      false,
-    );
-
-    target.dispatch("keyup", "KeyW");
-    target.dispatch("keydown", "KeyW");
-
-    expect(input.consumePhaseKeyPresses().powerupShortcuts.doubleJump).toBe(
-      true,
-    );
-  });
-
-  it("consumes the Big Shot powerup shortcut as an edge-triggered B action", () => {
-    const { input, target } = createKeyboardInput();
-
     target.dispatch("keydown", "KeyB");
-
-    expect(input.consumePhaseKeyPresses().powerupShortcuts.bigShot).toBe(true);
-    expect(input.consumePhaseKeyPresses().powerupShortcuts.bigShot).toBe(false);
-
-    target.dispatch("keydown", "KeyB");
-
-    expect(input.consumePhaseKeyPresses().powerupShortcuts.bigShot).toBe(false);
-
-    target.dispatch("keyup", "KeyB");
-    target.dispatch("keydown", "KeyB");
-
-    expect(input.consumePhaseKeyPresses().powerupShortcuts.bigShot).toBe(true);
-  });
-
-  it("consumes the Rocket powerup shortcut as an edge-triggered R action", () => {
-    const { input, target } = createKeyboardInput();
-
     target.dispatch("keydown", "KeyR");
 
-    expect(input.consumePhaseKeyPresses().powerupShortcuts.rocket).toBe(true);
-    expect(input.consumePhaseKeyPresses().powerupShortcuts.rocket).toBe(false);
-
-    target.dispatch("keydown", "KeyR");
-
-    expect(input.consumePhaseKeyPresses().powerupShortcuts.rocket).toBe(false);
-
-    target.dispatch("keyup", "KeyR");
-    target.dispatch("keydown", "KeyR");
-
-    expect(input.consumePhaseKeyPresses().powerupShortcuts.rocket).toBe(true);
+    expect(input.consumePhaseKeyPresses().powerup).toBe(false);
   });
 
   it("prevents default browser scrolling for Space", () => {

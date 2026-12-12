@@ -16,6 +16,7 @@ const CONTROLS: GameControls = {
   returnHome: vi.fn(),
   toggleHelp: vi.fn(),
   closeHelp: vi.fn(),
+  activatePowerup: vi.fn(),
 };
 
 describe("GameMenu theme selector", () => {

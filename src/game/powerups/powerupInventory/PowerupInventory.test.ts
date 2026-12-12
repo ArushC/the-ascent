@@ -55,7 +55,7 @@ describe("PowerupInventory", () => {
       status: "ready",
       powerup: {
         id: "shrink",
-        label: "F: toggle size",
+        label: "Shrink",
       },
     });
   });
@@ -72,7 +72,7 @@ describe("PowerupInventory", () => {
       status: "ready",
       powerup: {
         id: "slowMo",
-        label: "T: toggle slow-mo",
+        label: "Slow-mo",
       },
     });
   });
@@ -89,7 +89,7 @@ describe("PowerupInventory", () => {
       status: "ready",
       powerup: {
         id: "armor",
-        label: "G: toggle armor",
+        label: "Armor",
       },
     });
   });
@@ -106,7 +106,7 @@ describe("PowerupInventory", () => {
       status: "ready",
       powerup: {
         id: "doubleJump",
-        label: "W: double jump",
+        label: "Double Jump",
       },
     });
   });
@@ -123,7 +123,7 @@ describe("PowerupInventory", () => {
       status: "ready",
       powerup: {
         id: "bigShot",
-        label: "B: toggle big shot",
+        label: "Big Shot",
       },
     });
   });
@@ -140,7 +140,7 @@ describe("PowerupInventory", () => {
       status: "ready",
       powerup: {
         id: "rocket",
-        label: "R: toggle rocket",
+        label: "Rocket",
       },
     });
   });
@@ -160,7 +160,7 @@ describe("PowerupInventory", () => {
       status: "ready",
       powerup: {
         id: "slowMo",
-        label: "T: toggle slow-mo",
+        label: "Slow-mo",
       },
     });
   });

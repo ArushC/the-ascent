@@ -10,14 +10,14 @@ describe("pickRandomPowerup", () => {
   it("returns the catalog entry selected by random index", () => {
     expect(pickRandomPowerup(null, () => 0)).toEqual({
       id: SHRINK_POWERUP_ID,
-      label: "F: toggle size",
+      label: "Shrink",
     });
   });
 
   it("can select a later catalog entry", () => {
     expect(pickRandomPowerup(null, () => 0.8)).toEqual({
       id: BIG_SHOT_POWERUP_ID,
-      label: "B: toggle big shot",
+      label: "Big Shot",
     });
   });
 
@@ -27,7 +27,7 @@ describe("pickRandomPowerup", () => {
     expect(powerup?.id).not.toBe(ARMOR_POWERUP_ID);
     expect(powerup).toEqual({
       id: "doubleJump",
-      label: "W: double jump",
+      label: "Double Jump",
     });
   });
 });

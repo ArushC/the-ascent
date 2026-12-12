@@ -11,6 +11,7 @@ export type GamePalette = {
 export type GameThemeOption = {
   id: GameThemeId;
   label: string;
+  pageBackground: string;
   palette: GamePalette;
 };
 
@@ -20,6 +21,7 @@ export const THEME_OPTIONS: readonly GameThemeOption[] = [
   {
     id: "classic",
     label: "Classic",
+    pageBackground: "#111111",
     palette: {
       background: "black",
       player: "red",
@@ -31,23 +33,29 @@ export const THEME_OPTIONS: readonly GameThemeOption[] = [
   {
     id: "neon",
     label: "Neon",
+    pageBackground: "#22002f",
     palette: {
-      background: "#0d0221",
-      player: "#ff006e",
-      platform: "#00f5d4",
-      hazard: "#8338ec",
-      accent: "#ffbe0b",
+      background: "#16001e",
+      player: "#ff2bd6",
+      platform: "#39ff14",
+      hazard: "#7b2cff",
+      accent: "#00e5ff",
     },
   },
   {
     id: "ocean",
     label: "Ocean",
+    pageBackground: "#082f49",
     palette: {
-      background: "#0a1628",
-      player: "#ff6b6b",
-      platform: "#4ecdc4",
-      hazard: "#45b7d1",
-      accent: "#ffd93d",
+      background: "#06283d",
+      player: "#ff8c42",
+      platform: "#2ec4b6",
+      hazard: "#2d6cdf",
+      accent: "#f4f1de",
     },
   },
 ];
+
+export function getThemeOption(id: GameThemeId): GameThemeOption {
+  return THEME_OPTIONS.find((option) => option.id === id) ?? THEME_OPTIONS[0];
+}
