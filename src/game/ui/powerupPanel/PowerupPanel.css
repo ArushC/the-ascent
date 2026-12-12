@@ -10,9 +10,19 @@
   color: var(--game-text);
   font-size: var(--game-score-size);
   font-weight: var(--game-score-weight);
+  font-family: inherit;
   text-align: right;
   text-shadow: var(--game-shadow);
   pointer-events: none;
+}
+
+button.game-powerup-panel {
+  display: flex;
+  align-items: center;
+  gap: var(--game-space-sm);
+  cursor: pointer;
+  pointer-events: auto;
+  touch-action: manipulation;
 }
 
 .game-powerup-panel.is-paused {
@@ -21,14 +31,14 @@
 
 .game-powerup-panel.is-armed {
   --game-powerup-armed-color: #ffd84a;
-  --game-powerup-armed-glyph-size: 1.1rem;
-  --game-powerup-armed-glyph-border-width: 0.15rem;
-  --game-powerup-armed-glyph-glow: 0 0 0.4rem currentColor;
-  --game-powerup-armed-panel-glow: 0 0 0.5rem currentColor;
+  --game-powerup-armed-glyph-size: 1.1em;
+  --game-powerup-armed-glyph-border-width: 0.15em;
+  --game-powerup-armed-glyph-glow: 0 0 0.4em currentColor;
+  --game-powerup-armed-panel-glow: 0 0 0.5em currentColor;
   --game-powerup-armed-pulse-duration: 900ms;
   --game-powerup-armed-hint-scale: 0.72;
   --game-powerup-armed-hint-opacity: 0.86;
-  --game-powerup-armed-copy-gap: 0.1rem;
+  --game-powerup-armed-copy-gap: 0.1em;
   --game-powerup-armed-copy-line-height: 1;
 
   border-color: var(--game-powerup-armed-color);
@@ -48,9 +58,9 @@
 }
 
 .game-powerup-progress {
-  flex: 0 0 4.5rem;
-  width: 4.5rem;
-  height: 0.65rem;
+  flex: 0 0 4.5em;
+  width: 4.5em;
+  height: 0.65em;
   border: var(--game-border);
   background: var(--game-page);
   overflow: hidden;

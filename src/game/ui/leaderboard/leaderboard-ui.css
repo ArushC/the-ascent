@@ -1,13 +1,13 @@
 .game-leaderboard {
-  --game-leaderboard-rank-column-width: 2.75rem;
-  --game-leaderboard-score-column-width: 3.75rem;
-  --game-leaderboard-body-max-height: 10rem;
+  --game-leaderboard-rank-column-width: 2.75em;
+  --game-leaderboard-score-column-width: 3.75em;
+  --game-leaderboard-body-max-height: 10em;
   --game-leaderboard-row-font-size: var(--game-score-size);
-  --game-leaderboard-title-size: 1.5rem;
+  --game-leaderboard-title-size: 1.5em;
   --game-leaderboard-title-font-weight: 400;
   --game-leaderboard-header-font-weight: var(--game-score-weight);
-  --game-leaderboard-cell-padding-x: 0.4rem;
-  --game-leaderboard-cell-padding-y: 0.25rem;
+  --game-leaderboard-cell-padding-x: 0.4em;
+  --game-leaderboard-cell-padding-y: 0.25em;
   --game-leaderboard-cell-border: var(--game-border-muted);
   --game-leaderboard-scroll-inset: 1px;
   margin-top: var(--game-space-md);

@@ -9,13 +9,14 @@ import {
   type Projectile,
 } from "./entities/projectile/Projectile";
 import { updatePlatformSpringAnimations } from "./entities/spring/Spring";
-import { KeyboardInput } from "./input/keyboardInput/KeyboardInput";
+import {
+  KeyboardInput,
+  type HorizontalIntent,
+} from "./input/keyboardInput/KeyboardInput";
 import {
   createPowerupInventory,
   isArmorPowerupReady,
-  isBigShotArmed,
   isBigShotPowerupReady,
-  isDoubleJumpPowerupReady,
   isRocketPowerupReady,
   isShrinkPowerupReady,
   isSlowMoPowerupReady,
@@ -122,6 +123,11 @@ export type GameControls = {
   returnHome: () => void;
   toggleHelp: () => void;
   closeHelp: () => void;
+  activatePowerup: () => void;
+};
+
+export type HorizontalInput = {
+  getHorizontalIntent: () => HorizontalIntent;
 };
 
 export class Game {
@@ -138,7 +144,8 @@ export class Game {
   private powerupInventory: PowerupInventory = createPowerupInventory();
   private powerupUsageHistory: PowerupUsageHistory =
     createPowerupUsageHistory();
-  private readonly keyboardInput = new KeyboardInput();
+  private readonly keyboardInput: KeyboardInput;
+  private readonly horizontalInput: HorizontalInput | null;
   private timeScale = NORMAL_TIME_SCALE;
   private screenTopY = 0;
   private scoreState: ScoreState;
@@ -154,10 +161,14 @@ export class Game {
     canvas: HTMLCanvasElement,
     ctx: CanvasRenderingContext2D,
     publishUiState: (uiState: GameUiState) => void,
+    horizontalInput: HorizontalInput | null = null,
+    keyboardInput: KeyboardInput = new KeyboardInput(),
   ) {
     this.canvas = canvas;
     this.ctx = ctx;
     this.publishUiState = publishUiState;
+    this.horizontalInput = horizontalInput;
+    this.keyboardInput = keyboardInput;
     this.player = createPlayer(canvas);
     this.scoreState = createScoreState(this.player.y);
     this.platforms = createInitialPlatforms(
@@ -263,6 +274,63 @@ export class Game {
     this.publishCurrentUiState();
   }
 
+  shoot(): void {
+    if (
+      this.phase !== "playing" ||
+      this.player.armor.equipped ||
+      this.player.rocket.active ||
+      !this.player.canShoot()
+    ) {
+      return;
+    }
+
+    this.projectiles.push(createProjectile(this.player));
+    this.player.recordShot();
+    if (this.player.projectile.sizeMode === "large") {
+      recordPowerupUse(this.powerupUsageHistory, BIG_SHOT_POWERUP_ID);
+    }
+  }
+
+  activatePowerup(): void {
+    if (
+      this.phase !== "playing" ||
+      this.powerupInventory.status !== "ready" ||
+      !this.powerupInventory.powerup
+    ) {
+      return;
+    }
+
+    switch (this.powerupInventory.powerup.id) {
+      case SHRINK_POWERUP_ID:
+        this.player.toggleSize();
+        recordPowerupUse(this.powerupUsageHistory, SHRINK_POWERUP_ID);
+        break;
+      case SLOW_MO_POWERUP_ID:
+        this.toggleTimeScale();
+        recordPowerupUse(this.powerupUsageHistory, SLOW_MO_POWERUP_ID);
+        break;
+      case ARMOR_POWERUP_ID:
+        this.player.toggleArmor();
+        recordPowerupUse(this.powerupUsageHistory, ARMOR_POWERUP_ID);
+        break;
+      case DOUBLE_JUMP_POWERUP_ID:
+        if (!this.player.tryAirJump()) return;
+        recordPowerupUse(this.powerupUsageHistory, DOUBLE_JUMP_POWERUP_ID);
+        break;
+      case BIG_SHOT_POWERUP_ID:
+        this.player.toggleProjectileSize();
+        break;
+      case ROCKET_POWERUP_ID:
+        this.player.toggleRocket();
+        recordPowerupUse(this.powerupUsageHistory, ROCKET_POWERUP_ID);
+        break;
+      default:
+        return;
+    }
+
+    this.publishCurrentUiState();
+  }
+
   private tick = (timestamp: number): void => {
     const deltaTime = Math.min(timestamp - this.lastTimestamp, MAX_DELTA_MS);
     this.lastTimestamp = timestamp;
@@ -289,76 +357,8 @@ export class Game {
       this.beginRun();
     }
 
-    // Armor and rocket mode block shooting while active.
-    if (
-      keyPresses.shoot &&
-      !startedFromReady &&
-      this.phase === "playing" &&
-      !this.player.armor.equipped &&
-      !this.player.rocket.active &&
-      this.player.canShoot()
-    ) {
-      this.projectiles.push(createProjectile(this.player));
-      this.player.recordShot();
-      if (this.player.projectile.sizeMode === "large") {
-        recordPowerupUse(this.powerupUsageHistory, BIG_SHOT_POWERUP_ID);
-      }
-    }
-
-    if (
-      keyPresses.powerupShortcuts.shrink &&
-      this.phase === "playing" &&
-      isShrinkPowerupReady(this.powerupInventory)
-    ) {
-      this.player.toggleSize();
-      recordPowerupUse(this.powerupUsageHistory, SHRINK_POWERUP_ID);
-    }
-
-    if (
-      keyPresses.powerupShortcuts.slowMo &&
-      this.phase === "playing" &&
-      isSlowMoPowerupReady(this.powerupInventory)
-    ) {
-      this.toggleTimeScale();
-      recordPowerupUse(this.powerupUsageHistory, SLOW_MO_POWERUP_ID);
-    }
-
-    if (
-      keyPresses.powerupShortcuts.armor &&
-      this.phase === "playing" &&
-      isArmorPowerupReady(this.powerupInventory)
-    ) {
-      this.player.toggleArmor();
-      recordPowerupUse(this.powerupUsageHistory, ARMOR_POWERUP_ID);
-    }
-
-    if (
-      keyPresses.powerupShortcuts.doubleJump &&
-      this.phase === "playing" &&
-      isDoubleJumpPowerupReady(this.powerupInventory)
-    ) {
-      if (this.player.tryAirJump()) {
-        recordPowerupUse(this.powerupUsageHistory, DOUBLE_JUMP_POWERUP_ID);
-      }
-    }
-
-    if (
-      keyPresses.powerupShortcuts.bigShot &&
-      this.phase === "playing" &&
-      isBigShotPowerupReady(this.powerupInventory)
-    ) {
-      this.player.toggleProjectileSize();
-      this.publishCurrentUiState();
-    }
-
-    if (
-      keyPresses.powerupShortcuts.rocket &&
-      this.phase === "playing" &&
-      isRocketPowerupReady(this.powerupInventory)
-    ) {
-      this.player.toggleRocket();
-      recordPowerupUse(this.powerupUsageHistory, ROCKET_POWERUP_ID);
-    }
+    if (keyPresses.shoot && !startedFromReady) this.shoot();
+    if (keyPresses.powerup) this.activatePowerup();
 
     if (keyPresses.pauseOrResume && !startedFromReady) {
       if (this.helpOpen) {
@@ -390,7 +390,12 @@ export class Game {
     if (this.phase !== "playing") return;
 
     const simDt = deltaTime * this.timeScale;
-    const horizontalIntent = this.keyboardInput.getHorizontalIntent();
+    const mobileIntent = this.horizontalInput?.getHorizontalIntent() ?? 0;
+    const horizontalIntent =
+      mobileIntent === 0
+        ? this.keyboardInput.getHorizontalIntent()
+        : mobileIntent;
+    const airJumpAvailableBeforeUpdate = this.player.airJumpAvailable;
     const scoreBeforeUpdate = getScore(this.scoreState);
     const ascensionBeforeUpdate = this.getAscensionUiState();
 
@@ -487,6 +492,7 @@ export class Game {
 
     if (
       getScore(this.scoreState) !== scoreBeforeUpdate ||
+      this.player.airJumpAvailable !== airJumpAvailableBeforeUpdate ||
       powerupUpdate.didPanelStateChange ||
       hasAscensionUiChanged(ascensionBeforeUpdate, this.getAscensionUiState())
     ) {
@@ -600,18 +606,16 @@ export class Game {
   }
 
   private publishCurrentUiState(): void {
-    const bigShotArmed = isBigShotArmed(
-      this.powerupInventory,
-      this.player.projectile.sizeMode,
-    );
-
     this.publishUiState({
       phase: this.phase,
       runMode: this.runMode,
       dailyTitle: this.activeChallenge?.title ?? null,
       dailyChallengeDate: this.activeChallenge?.challengeDate ?? null,
       score: getScore(this.scoreState),
-      powerupPanel: getPowerupPanelState(this.powerupInventory, bigShotArmed),
+      powerupPanel: getPowerupPanelState(this.powerupInventory, {
+        active: this.isCurrentPowerupActive(),
+        doubleJumpAvailable: this.player.airJumpAvailable,
+      }),
       helpOpen: this.helpOpen,
       ascension: this.getAscensionUiState(),
     });
@@ -619,6 +623,25 @@ export class Game {
 
   private getAscensionUiState(): GameUiState["ascension"] {
     return createAscensionUiState(this.ascensionState);
+  }
+
+  private isCurrentPowerupActive(): boolean {
+    if (isShrinkPowerupReady(this.powerupInventory)) {
+      return this.player.sizeMode === "small";
+    }
+    if (isSlowMoPowerupReady(this.powerupInventory)) {
+      return this.timeScale !== NORMAL_TIME_SCALE;
+    }
+    if (isArmorPowerupReady(this.powerupInventory)) {
+      return this.player.armor.equipped;
+    }
+    if (isBigShotPowerupReady(this.powerupInventory)) {
+      return this.player.projectile.sizeMode === "large";
+    }
+    if (isRocketPowerupReady(this.powerupInventory)) {
+      return this.player.rocket.active;
+    }
+    return false;
   }
 
   private getActiveModifiers(): ChallengeModifiers | undefined {

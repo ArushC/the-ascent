@@ -1,5 +1,8 @@
 import type { GamePhase, GameUiState } from "../../Game";
-import { PowerupPanel } from "../powerupPanel/PowerupPanel";
+import {
+  PowerupPanel,
+  type PowerupInputModality,
+} from "../powerupPanel/PowerupPanel";
 
 type GameHudProps = {
   phase: GamePhase;
@@ -8,6 +11,8 @@ type GameHudProps = {
   score: number;
   powerupPanel: GameUiState["powerupPanel"];
   onOpenMenu: () => void;
+  onActivatePowerup: () => void;
+  powerupInputModality: PowerupInputModality;
 };
 
 const MENU_ICON = "☰";
@@ -19,6 +24,8 @@ export function GameHud({
   score,
   powerupPanel,
   onOpenMenu,
+  onActivatePowerup,
+  powerupInputModality,
 }: GameHudProps) {
   if (phase === "ready" || phase === "over") return null;
 
@@ -33,7 +40,12 @@ export function GameHud({
         canOpenMenu={phase === "playing"}
         onOpenMenu={onOpenMenu}
       />
-      <PowerupPanel panel={powerupPanel} isPaused={isPaused} />
+      <PowerupPanel
+        panel={powerupPanel}
+        isPaused={isPaused}
+        onActivate={onActivatePowerup}
+        inputModality={powerupInputModality}
+      />
     </>
   );
 }

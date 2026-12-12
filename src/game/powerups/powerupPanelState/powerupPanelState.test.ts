@@ -41,10 +41,17 @@ describe("getPowerupPanelState", () => {
         status: "ready",
         powerup: {
           id: "shrink",
-          label: "F: toggle size",
+          label: "Shrink",
         },
       }),
-    ).toEqual({ mode: "ready", label: "F: toggle size", armed: false });
+    ).toEqual({
+      mode: "ready",
+      label: "Shrink",
+      hasPowerup: true,
+      active: false,
+      available: true,
+      action: "activate",
+    });
   });
 
   it("maps a ready missing powerup to the fallback label", () => {
@@ -56,12 +63,15 @@ describe("getPowerupPanelState", () => {
     ).toEqual({
       mode: "ready",
       label: "No powerups found",
-      armed: false,
+      hasPowerup: false,
+      active: false,
+      available: true,
+      action: "activate",
     });
   });
 
-  it("includes the armed flag only in the ready panel state", () => {
-    expect(getPowerupPanelState({ status: "empty" }, true)).toEqual({
+  it("includes active state only in the ready panel state", () => {
+    expect(getPowerupPanelState({ status: "empty" }, { active: true })).toEqual({
       mode: "empty",
     });
     expect(
@@ -71,7 +81,7 @@ describe("getPowerupPanelState", () => {
           remainingMs: POWERUP_GENERATION_DURATION_MS,
           previousPowerup: null,
         },
-        true,
+        { active: true },
       ),
     ).toEqual({ mode: "generating", progress: 0 });
     expect(
@@ -80,15 +90,32 @@ describe("getPowerupPanelState", () => {
           status: "ready",
           powerup: {
             id: "bigShot",
-            label: "B: toggle big shot",
+            label: "Big Shot",
           },
         },
-        true,
+        { active: true },
       ),
     ).toEqual({
       mode: "ready",
-      label: "B: toggle big shot",
-      armed: true,
+      label: "Big Shot",
+      hasPowerup: true,
+      active: true,
+      available: true,
+      action: "disable",
     });
+  });
+
+  it("describes double jump availability", () => {
+    const inventory = {
+      status: "ready" as const,
+      powerup: { id: "doubleJump", label: "Double Jump" },
+    };
+
+    expect(getPowerupPanelState(inventory)).toMatchObject({
+      action: "airborne",
+    });
+    expect(
+      getPowerupPanelState(inventory, { doubleJumpAvailable: false }),
+    ).toMatchObject({ action: "refresh" });
   });
 });

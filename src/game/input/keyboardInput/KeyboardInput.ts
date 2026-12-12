@@ -8,39 +8,23 @@ export type KeyboardListener = (event: KeyboardEvent) => void;
  * One-frame phase shortcuts consumed by Game.
  * true means the key was newly pressed since the previous consume call.
  */
-export type PowerupShortcutKeyPresses = {
-  shrink: boolean;
-  slowMo: boolean;
-  armor: boolean;
-  doubleJump: boolean;
-  bigShot: boolean;
-  rocket: boolean;
-};
-
 export type PhaseKeyPresses = {
   start: boolean;
   shoot: boolean;
   pauseOrResume: boolean;
   help: boolean;
-  powerupShortcuts: PowerupShortcutKeyPresses;
+  powerup: boolean;
 };
 
-type PhaseActionKey =
-  | keyof Omit<PhaseKeyPresses, "powerupShortcuts">
-  | keyof PowerupShortcutKeyPresses;
+type PhaseActionKey = keyof PhaseKeyPresses;
 
 const PHASE_ACTIONS_BY_CODE: Partial<Record<string, readonly PhaseActionKey[]>> =
   {
     Space: ["start", "shoot"],
-    KeyF: ["shrink"],
-    KeyT: ["slowMo"],
-    KeyG: ["armor"],
-    KeyW: ["doubleJump"],
-    KeyB: ["bigShot"],
+    KeyE: ["powerup"],
     KeyP: ["pauseOrResume"],
     Escape: ["pauseOrResume"],
     KeyH: ["help"],
-    KeyR: ["rocket"],
 };
 
 type EditableKeyboardEventTarget = EventTarget & {
@@ -90,14 +74,7 @@ export class KeyboardInput {
       shoot: this.queuedPhaseActionKeys.has("shoot"),
       pauseOrResume: this.queuedPhaseActionKeys.has("pauseOrResume"),
       help: this.queuedPhaseActionKeys.has("help"),
-      powerupShortcuts: {
-        shrink: this.queuedPhaseActionKeys.has("shrink"),
-        slowMo: this.queuedPhaseActionKeys.has("slowMo"),
-        armor: this.queuedPhaseActionKeys.has("armor"),
-        doubleJump: this.queuedPhaseActionKeys.has("doubleJump"),
-        bigShot: this.queuedPhaseActionKeys.has("bigShot"),
-        rocket: this.queuedPhaseActionKeys.has("rocket"),
-      },
+      powerup: this.queuedPhaseActionKeys.has("powerup"),
     };
 
     this.queuedPhaseActionKeys.clear();
@@ -148,12 +125,7 @@ export class KeyboardInput {
       case "KeyP":
       case "Escape":
       case "KeyH":
-      case "KeyF":
-      case "KeyT":
-      case "KeyG":
-      case "KeyW":
-      case "KeyB":
-      case "KeyR":
+      case "KeyE":
         this.recordPhaseActionKey(event.code, pressed);
         break;
     }

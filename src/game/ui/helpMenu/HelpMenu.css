@@ -1,6 +1,6 @@
 .game-help-menu {
-  --game-help-section-gap: var(--game-space-md);
-  --game-help-first-section-offset: var(--game-space-sm);
+  --game-help-section-gap: var(--game-space-sm);
+  --game-help-first-section-offset: calc(var(--game-space-sm) / 2);
   --game-help-heading-size: calc(var(--game-score-size) * 1.15);
   --game-help-line-gap: calc(var(--game-space-sm) / 2);
   box-sizing: border-box;
@@ -16,6 +16,8 @@
 .game-help-menu .game-help-content {
   flex: 1;
   min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
   text-align: left;
 }
 
@@ -39,8 +41,15 @@
 
 .game-help-menu .game-help-content p {
   margin: var(--game-help-line-gap) 0 0;
+  font-size: 0.9em;
+}
+
+.game-help-menu .game-menu-actions {
+  margin-top: var(--game-space-sm);
 }
 
 .game-help-menu .game-help-hint {
+  margin-top: calc(var(--game-space-sm) / 2);
+  font-size: var(--game-detail-size);
   opacity: 0.85;
 }

@@ -72,7 +72,7 @@ describe("updatePowerups", () => {
         status: "ready",
         powerup: {
           id: "shrink",
-          label: "F: toggle size",
+          label: "Shrink",
         },
       },
       16,
@@ -83,7 +83,7 @@ describe("updatePowerups", () => {
       remainingMs: POWERUP_GENERATION_DURATION_MS - 16,
       previousPowerup: {
         id: "shrink",
-        label: "F: toggle size",
+        label: "Shrink",
       },
     });
     expect(result.didLoseReadyShrinkPowerup).toBe(false);
@@ -103,7 +103,7 @@ describe("updatePowerups", () => {
       status: "ready",
       powerup: {
         id: "shrink",
-        label: "F: toggle size",
+        label: "Shrink",
       },
     });
     expect(result.didPanelStateChange).toBe(true);

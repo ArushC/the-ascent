@@ -15,27 +15,27 @@ export const ROCKET_POWERUP_ID = "rocket";
 const POWERUP_CATALOG: readonly PowerupDefinition[] = [
   {
     id: SHRINK_POWERUP_ID,
-    label: "F: toggle size",
+    label: "Shrink",
   },
   {
     id: SLOW_MO_POWERUP_ID,
-    label: "T: toggle slow-mo",
+    label: "Slow-mo",
   },
   {
     id: ARMOR_POWERUP_ID,
-    label: "G: toggle armor",
+    label: "Armor",
   },
   {
     id: DOUBLE_JUMP_POWERUP_ID,
-    label: "W: double jump",
+    label: "Double Jump",
   },
   {
     id: BIG_SHOT_POWERUP_ID,
-    label: "B: toggle big shot",
+    label: "Big Shot",
   },
   {
     id: ROCKET_POWERUP_ID,
-    label: "R: toggle rocket",
+    label: "Rocket",
   },
 ];
 
