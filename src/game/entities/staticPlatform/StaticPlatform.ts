@@ -5,6 +5,7 @@ import {
 } from "../platform/Platform";
 import { drawPlatformPowerup } from "../powerup/Powerup";
 import { drawPlatformSpring } from "../spring/Spring";
+import type { GamePalette } from "../../theme/themeCatalog/themeCatalog";
 const STATIC_PLATFORM_COLOR = "green";
 
 export class StaticPlatform implements Platform {
@@ -34,11 +35,11 @@ export class StaticPlatform implements Platform {
     this.hasPowerup = hasPowerup;
   }
 
-  draw(ctx: CanvasRenderingContext2D): void {
-    ctx.fillStyle = STATIC_PLATFORM_COLOR;
+  draw(ctx: CanvasRenderingContext2D, palette?: GamePalette): void {
+    ctx.fillStyle = palette?.platform ?? STATIC_PLATFORM_COLOR;
     ctx.fillRect(this.x, this.y, this.width, this.height);
-    drawPlatformSpring(ctx, this);
-    drawPlatformPowerup(ctx, this);
+    drawPlatformSpring(ctx, this, palette);
+    drawPlatformPowerup(ctx, this, palette);
   }
 }
 

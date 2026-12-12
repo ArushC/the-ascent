@@ -11,6 +11,7 @@ import {
   generateRandomMovingPlatformVelocity,
 } from "../random/random";
 import { createMathRng, type Rng } from "../../../rng/seededRng/SeededRng";
+import type { GamePalette } from "../../../theme/themeCatalog/themeCatalog";
 
 const VERTICAL_MOVING_PLATFORM_COLOR = "purple";
 
@@ -59,11 +60,11 @@ export class VerticalMovingPlatform implements VerticalMovingPlatformEntity {
     constrainVerticalMovementToBounds(this);
   }
 
-  draw(ctx: CanvasRenderingContext2D): void {
-    ctx.fillStyle = VERTICAL_MOVING_PLATFORM_COLOR;
+  draw(ctx: CanvasRenderingContext2D, palette?: GamePalette): void {
+    ctx.fillStyle = palette?.platform ?? VERTICAL_MOVING_PLATFORM_COLOR;
     ctx.fillRect(this.x, this.y, this.width, this.height);
-    drawPlatformSpring(ctx, this);
-    drawPlatformPowerup(ctx, this);
+    drawPlatformSpring(ctx, this, palette);
+    drawPlatformPowerup(ctx, this, palette);
   }
 }
 

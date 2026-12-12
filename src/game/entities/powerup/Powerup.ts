@@ -1,5 +1,6 @@
 import type { Platform } from "../platform/Platform";
 import type { Player } from "../player/Player";
+import type { GamePalette } from "../../theme/themeCatalog/themeCatalog";
 
 export const POWERUP_STAR_SIZE = 18;
 export const POWERUP_STAR_GAP_ABOVE_PLATFORM = 44;
@@ -56,16 +57,18 @@ export function playerCollidesWithPlatformPowerup(
 export function drawPlatformPowerup(
   ctx: CanvasRenderingContext2D,
   platform: Platform,
+  palette?: GamePalette,
 ): void {
   const powerup = getPlatformPowerup(platform);
   if (powerup === null) return;
 
-  drawPowerup(ctx, powerup);
+  drawPowerup(ctx, powerup, palette);
 }
 
 export function drawPowerup(
   ctx: CanvasRenderingContext2D,
   powerup: Powerup,
+  palette?: GamePalette,
 ): void {
   const centerX = powerup.x + powerup.width / 2;
   const centerY = powerup.y + powerup.height / 2;
@@ -73,8 +76,8 @@ export function drawPowerup(
   const innerRadius = outerRadius * POWERUP_STAR_INNER_RADIUS_RATIO;
 
   ctx.save();
-  ctx.fillStyle = POWERUP_STAR_FILL;
-  ctx.strokeStyle = POWERUP_STAR_STROKE;
+  ctx.fillStyle = palette?.accent ?? POWERUP_STAR_FILL;
+  ctx.strokeStyle = palette?.player ?? POWERUP_STAR_STROKE;
   ctx.lineWidth = 2;
   ctx.beginPath();
 

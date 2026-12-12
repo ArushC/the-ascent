@@ -1,3 +1,5 @@
+import type { GamePalette } from "../../theme/themeCatalog/themeCatalog";
+
 export const HORIZONTAL_MONSTER_WIDTH = 56;
 export const HORIZONTAL_MONSTER_HEIGHT = 14;
 export const CIRCULAR_MONSTER_SIZE = 32;
@@ -15,7 +17,7 @@ export interface Monster {
   y: number;
   width: number;
   height: number;
-  draw(ctx: CanvasRenderingContext2D): void;
+  draw(ctx: CanvasRenderingContext2D, palette?: GamePalette): void;
   update(deltaTime: number, canvasWidth: number): void;
 }
 

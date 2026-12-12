@@ -1,6 +1,7 @@
 import type { Platform } from "../platform/Platform";
 import type { Player } from "../player/Player";
 import { GRAVITY, SPRING_JUMP_VELOCITY } from "../../systems/physicsSystem/PhysicsSystem";
+import type { GamePalette } from "../../theme/themeCatalog/themeCatalog";
 
 export const SPRING_WIDTH = 28;
 export const SPRING_HEIGHT = 8;
@@ -97,6 +98,7 @@ export function getSpringActivationVisuals(
 export function drawPlatformSpring(
   ctx: CanvasRenderingContext2D,
   platform: Platform,
+  palette?: GamePalette,
 ): void {
   const springBounds = getSpringHitBounds(platform);
   if (springBounds === null) return;
@@ -106,12 +108,12 @@ export function drawPlatformSpring(
   if (visuals.isActive) {
     ctx.save();
     ctx.globalAlpha = visuals.platformFlashAlpha;
-    ctx.fillStyle = SPRING_PLATFORM_FLASH_COLOR;
+    ctx.fillStyle = palette?.accent ?? SPRING_PLATFORM_FLASH_COLOR;
     ctx.fillRect(platform.x, platform.y, platform.width, platform.height);
     ctx.restore();
   }
 
-  ctx.fillStyle = visuals.springColor;
+  ctx.fillStyle = palette?.accent ?? visuals.springColor;
   ctx.fillRect(
     springBounds.left,
     platform.y - visuals.springHeight,
@@ -122,7 +124,7 @@ export function drawPlatformSpring(
   if (visuals.isActive) {
     ctx.save();
     ctx.globalAlpha = visuals.activationRatio;
-    ctx.strokeStyle = SPRING_ACTIVE_COLOR;
+    ctx.strokeStyle = palette?.accent ?? SPRING_ACTIVE_COLOR;
     ctx.lineWidth = SPRING_BURST_LINE_WIDTH;
     ctx.beginPath();
     ctx.moveTo(

@@ -10,6 +10,7 @@ import {
   generateRandomCircularMonsterOrbitRadius,
 } from "../random/random";
 import { createMathRng, type Rng } from "../../../rng/seededRng/SeededRng";
+import type { GamePalette } from "../../../theme/themeCatalog/themeCatalog";
 
 const CIRCULAR_MONSTER_COLOR = "magenta";
 
@@ -53,7 +54,7 @@ export class CircularMonster implements CircularMonsterEntity {
       this.centerY + this.radius * Math.sin(this.angle) - this.height / 2;
   }
 
-  draw(ctx: CanvasRenderingContext2D): void {
+  draw(ctx: CanvasRenderingContext2D, palette?: GamePalette): void {
     const centerX = this.x + this.width / 2;
     const centerY = this.y + this.height / 2;
     const outerRadius = Math.min(this.width, this.height) / 2;
@@ -61,7 +62,7 @@ export class CircularMonster implements CircularMonsterEntity {
     const radius = outerRadius - spikeSize;
 
     // Evenly spaced spikes make the orbiting circle read as a hazard.
-    ctx.fillStyle = MONSTER_SPIKE_COLOR;
+    ctx.fillStyle = palette?.hazard ?? MONSTER_SPIKE_COLOR;
     for (let index = 0; index < 8; index += 1) {
       const angle = (index / 8) * 2 * Math.PI;
       const baseLeftAngle = angle - 0.16;
@@ -78,7 +79,7 @@ export class CircularMonster implements CircularMonsterEntity {
       );
     }
 
-    ctx.fillStyle = CIRCULAR_MONSTER_COLOR;
+    ctx.fillStyle = palette?.hazard ?? CIRCULAR_MONSTER_COLOR;
     ctx.beginPath();
     ctx.arc(centerX, centerY, radius, 0, 2 * Math.PI);
     ctx.fill();

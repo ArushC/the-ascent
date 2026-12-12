@@ -59,3 +59,7 @@ export const THEME_OPTIONS: readonly GameThemeOption[] = [
 export function getThemeOption(id: GameThemeId): GameThemeOption {
   return THEME_OPTIONS.find((option) => option.id === id) ?? THEME_OPTIONS[0];
 }
+
+export function getThemePalette(id: GameThemeId): GamePalette {
+  return getThemeOption(id).palette;
+}

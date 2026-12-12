@@ -14,6 +14,7 @@ import {
   generateRandomMovingPlatformVelocity,
 } from "../random/random";
 import { createMathRng, type Rng } from "../../../rng/seededRng/SeededRng";
+import type { GamePalette } from "../../../theme/themeCatalog/themeCatalog";
 
 const DIAGONAL_MOVING_PLATFORM_COLOR = "orange";
 
@@ -73,11 +74,11 @@ export class DiagonalMovingPlatform implements DiagonalMovingPlatformEntity {
     constrainVerticalMovementToBounds(this);
   }
 
-  draw(ctx: CanvasRenderingContext2D): void {
-    ctx.fillStyle = DIAGONAL_MOVING_PLATFORM_COLOR;
+  draw(ctx: CanvasRenderingContext2D, palette?: GamePalette): void {
+    ctx.fillStyle = palette?.platform ?? DIAGONAL_MOVING_PLATFORM_COLOR;
     ctx.fillRect(this.x, this.y, this.width, this.height);
-    drawPlatformSpring(ctx, this);
-    drawPlatformPowerup(ctx, this);
+    drawPlatformSpring(ctx, this, palette);
+    drawPlatformPowerup(ctx, this, palette);
   }
 }
 

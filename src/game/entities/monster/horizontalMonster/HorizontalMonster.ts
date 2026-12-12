@@ -11,6 +11,7 @@ import {
   generateRandomMonsterVelocity,
 } from "../random/random";
 import { createMathRng, type Rng } from "../../../rng/seededRng/SeededRng";
+import type { GamePalette } from "../../../theme/themeCatalog/themeCatalog";
 
 const HORIZONTAL_MONSTER_COLOR = "cyan";
 
@@ -57,7 +58,7 @@ export class HorizontalMonster implements HorizontalMonsterEntity {
     }
   }
 
-  draw(ctx: CanvasRenderingContext2D): void {
+  draw(ctx: CanvasRenderingContext2D, palette?: GamePalette): void {
     const spikeSize = Math.min(MONSTER_SPIKE_SIZE, this.height / 3);
     const bodyX = this.x + spikeSize;
     const bodyY = this.y + spikeSize;
@@ -65,7 +66,7 @@ export class HorizontalMonster implements HorizontalMonsterEntity {
     const bodyHeight = this.height - spikeSize * 2;
 
     // Two spikes on the top and bottom make the wide slider read as dangerous.
-    ctx.fillStyle = MONSTER_SPIKE_COLOR;
+    ctx.fillStyle = palette?.hazard ?? MONSTER_SPIKE_COLOR;
     drawMonsterSpike(
       ctx,
       this.x + this.width * 0.25,
@@ -102,7 +103,7 @@ export class HorizontalMonster implements HorizontalMonsterEntity {
       this.x + this.width * 0.75 - spikeSize,
       bodyY + bodyHeight,
     );
-    ctx.fillStyle = HORIZONTAL_MONSTER_COLOR;
+    ctx.fillStyle = palette?.hazard ?? HORIZONTAL_MONSTER_COLOR;
     ctx.fillRect(bodyX, bodyY, bodyWidth, bodyHeight);
   }
 }

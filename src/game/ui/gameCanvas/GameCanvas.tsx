@@ -8,7 +8,10 @@ import { GameMenu, type GameMenuPhase } from "../gameMenu/GameMenu";
 import { getOrCreatePlayerId } from "../../leaderboard/playerIdentity/playerIdentity";
 import { useGameOverLeaderboard } from "../../leaderboard/useGameOverLeaderboard/useGameOverLeaderboard";
 import { useDailyChallenge } from "../../dailyChallenge/useDailyChallenge/useDailyChallenge";
-import type { GameThemeId } from "../../theme/themeCatalog/themeCatalog";
+import {
+  getThemePalette,
+  type GameThemeId,
+} from "../../theme/themeCatalog/themeCatalog";
 import {
   getStoredThemeId,
   storeThemeId,
@@ -32,6 +35,7 @@ export const CANVAS_HEIGHT = 600;
 export function GameCanvas({ width, height }: GameCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const mobileInputRef = useRef<MobileInput | null>(null);
+  const gameRef = useRef<Game | null>(null);
   const [uiControls, setUiControls] = useState<GameControls | null>(null);
   const [mobileInputStatus, setMobileInputStatus] =
     useState<MobileInputStatus>("inactive");
@@ -83,6 +87,7 @@ export function GameCanvas({ width, height }: GameCanvasProps) {
     });
     game = new Game(canvas, ctx, setUi, mobileInput);
     mobileInputRef.current = mobileInput;
+    gameRef.current = game;
 
     const startMobileRun = () => {
       void mobileInput.startRun();
@@ -118,6 +123,9 @@ export function GameCanvas({ width, height }: GameCanvasProps) {
       game.stop();
       mobileInput.destroy();
       mobileInputRef.current = null;
+      if (gameRef.current === game) {
+        gameRef.current = null;
+      }
       setUiControls(null);
     };
   }, []);
@@ -143,6 +151,10 @@ export function GameCanvas({ width, height }: GameCanvasProps) {
       window.removeEventListener("keydown", handleKeyDown, true);
     };
   }, []);
+
+  useEffect(() => {
+    gameRef.current?.setThemePalette(getThemePalette(selectedThemeId));
+  }, [selectedThemeId]);
 
   useEffect(() => {
     if (!ui.ascension.voidActive) {
