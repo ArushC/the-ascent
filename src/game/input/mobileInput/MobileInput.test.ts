@@ -1,5 +1,11 @@
 import { describe, expect, it, vi } from "vitest";
-import { MobileInput } from "./MobileInput";
+import {
+  mapTiltToHorizontalIntent,
+  MobileInput,
+  TILT_CALIBRATION_SAMPLES,
+  TILT_DEAD_ZONE_DEGREES,
+  TILT_FULL_SCALE_DEGREES,
+} from "./MobileInput";
 
 type Listener = (event: never) => void;
 
@@ -115,20 +121,48 @@ describe("MobileInput", () => {
     expect(input.getStatus()).toBe("fallback");
   });
 
-  it("calibrates relative tilt and smooths readings", async () => {
+  it("averages several samples for neutral calibration", async () => {
     const { input, windowTarget } = createInput();
 
     await input.startRun();
     expect(input.getStatus()).toBe("waiting");
-    windowTarget.emitOrientation(10);
+    for (const gamma of [8, 10, 12, 11]) {
+      windowTarget.emitOrientation(gamma);
+    }
+    expect(input.getStatus()).toBe("waiting");
+
+    windowTarget.emitOrientation(9);
     expect(input.getStatus()).toBe("tilt");
     expect(input.getHorizontalIntent()).toBe(0);
+    expect(TILT_CALIBRATION_SAMPLES).toBe(5);
+  });
+
+  it("returns smooth analog steering after calibration", async () => {
+    const { input, windowTarget } = createInput();
+
+    await input.startRun();
+    for (let index = 0; index < TILT_CALIBRATION_SAMPLES; index += 1) {
+      windowTarget.emitOrientation(10);
+    }
 
     windowTarget.emitOrientation(30);
-    expect(input.getHorizontalIntent()).toBe(1);
+    expect(input.getHorizontalIntent()).toBeCloseTo(0.5238, 3);
     windowTarget.emitOrientation(-20);
-    windowTarget.emitOrientation(-20);
-    expect(input.getHorizontalIntent()).toBe(-1);
+    expect(input.getHorizontalIntent()).toBeCloseTo(-0.4238, 3);
+  });
+
+  it("filters small sensor noise around calibrated neutral", async () => {
+    const { input, windowTarget } = createInput();
+
+    await input.startRun();
+    for (let index = 0; index < TILT_CALIBRATION_SAMPLES; index += 1) {
+      windowTarget.emitOrientation(10);
+    }
+
+    windowTarget.emitOrientation(13);
+    expect(input.getHorizontalIntent()).toBe(0);
+    windowTarget.emitOrientation(7);
+    expect(input.getHorizontalIntent()).toBe(0);
   });
 
   it("falls back when no usable reading arrives", async () => {
@@ -166,5 +200,27 @@ describe("MobileInput", () => {
     expect(surface.listeners.get("pointerdown")?.size ?? 0).toBe(0);
     windowTarget.runTimeout();
     expect(input.getStatus()).toBe("inactive");
+  });
+});
+
+describe("mapTiltToHorizontalIntent", () => {
+  it("keeps readings in the neutral dead zone at zero", () => {
+    expect(mapTiltToHorizontalIntent(TILT_DEAD_ZONE_DEGREES)).toBe(0);
+    expect(mapTiltToHorizontalIntent(-TILT_DEAD_ZONE_DEGREES)).toBe(0);
+  });
+
+  it("maps tilt continuously between the dead zone and full scale", () => {
+    const halfwayTilt =
+      (TILT_DEAD_ZONE_DEGREES + TILT_FULL_SCALE_DEGREES) / 2;
+
+    expect(mapTiltToHorizontalIntent(halfwayTilt)).toBeCloseTo(0.5);
+    expect(mapTiltToHorizontalIntent(-halfwayTilt)).toBeCloseTo(-0.5);
+  });
+
+  it("clamps large tilt readings to the normalized range", () => {
+    expect(mapTiltToHorizontalIntent(TILT_FULL_SCALE_DEGREES)).toBe(1);
+    expect(mapTiltToHorizontalIntent(-TILT_FULL_SCALE_DEGREES)).toBe(-1);
+    expect(mapTiltToHorizontalIntent(90)).toBe(1);
+    expect(mapTiltToHorizontalIntent(-90)).toBe(-1);
   });
 });

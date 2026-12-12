@@ -7,6 +7,8 @@ import {
 import {
   applyHorizontalWrap,
   GRAVITY,
+  HORIZONTAL_ACCELERATION,
+  HORIZONTAL_DECELERATION,
   HORIZONTAL_SPEED,
   INITIAL_JUMP_VELOCITY,
   ROCKET_VELOCITY_MULTIPLIER,
@@ -61,6 +63,57 @@ describe("updatePlayerPhysics", () => {
     updatePlayerPhysics(player, 16, 0);
 
     expect(player.velocityX).toBe(0);
+  });
+
+  it("keeps discrete keyboard movement immediate by default", () => {
+    const player = createTestPlayer({ velocityX: -HORIZONTAL_SPEED });
+
+    updatePlayerPhysics(player, 16, 1);
+
+    expect(player.velocityX).toBe(HORIZONTAL_SPEED);
+  });
+
+  it("eases toward an analog horizontal target", () => {
+    const player = createTestPlayer();
+    const deltaTime = 16;
+
+    updatePlayerPhysics(player, deltaTime, 0.5, true);
+
+    expect(player.velocityX).toBeCloseTo(
+      HORIZONTAL_ACCELERATION * deltaTime,
+    );
+    expect(player.velocityX).toBeLessThan(HORIZONTAL_SPEED * 0.5);
+  });
+
+  it("eases to a stop with the horizontal deceleration rate", () => {
+    const player = createTestPlayer({ velocityX: HORIZONTAL_SPEED });
+    const deltaTime = 16;
+
+    updatePlayerPhysics(player, deltaTime, 0, true);
+
+    expect(player.velocityX).toBeCloseTo(
+      HORIZONTAL_SPEED - HORIZONTAL_DECELERATION * deltaTime,
+    );
+  });
+
+  it("crosses through zero smoothly when analog input reverses", () => {
+    const player = createTestPlayer({ velocityX: HORIZONTAL_SPEED });
+    const deltaTime = 16;
+
+    updatePlayerPhysics(player, deltaTime, -1, true);
+
+    expect(player.velocityX).toBeCloseTo(
+      HORIZONTAL_SPEED - HORIZONTAL_ACCELERATION * deltaTime,
+    );
+    expect(player.velocityX).toBeGreaterThan(0);
+  });
+
+  it("clamps analog horizontal input to the normalized range", () => {
+    const player = createTestPlayer();
+
+    updatePlayerPhysics(player, 200, 2, true);
+
+    expect(player.velocityX).toBe(HORIZONTAL_SPEED);
   });
 
   it("uses pending armor knockback for one frame before returning to input", () => {

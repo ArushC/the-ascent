@@ -1,9 +1,22 @@
-import type { HorizontalIntent } from "../keyboardInput/KeyboardInput";
-
-const TILT_DEAD_ZONE_DEGREES = 4;
-const TILT_SMOOTHING = 0.25;
+export const TILT_DEAD_ZONE_DEGREES = 1.5;
+export const TILT_FULL_SCALE_DEGREES = 12;
+export const TILT_SMOOTHING = 0.35;
+export const TILT_CALIBRATION_SAMPLES = 5;
 const DRAG_THRESHOLD_PX = 12;
 const ORIENTATION_READING_TIMEOUT_MS = 1500;
+
+/** Maps calibrated tilt in degrees to a clamped analog steering value. */
+export function mapTiltToHorizontalIntent(relativeGamma: number): number {
+  const magnitude = Math.abs(relativeGamma);
+  if (magnitude <= TILT_DEAD_ZONE_DEGREES) return 0;
+
+  const normalizedMagnitude = Math.min(
+    1,
+    (magnitude - TILT_DEAD_ZONE_DEGREES) /
+      (TILT_FULL_SCALE_DEGREES - TILT_DEAD_ZONE_DEGREES),
+  );
+  return Math.sign(relativeGamma) * normalizedMagnitude;
+}
 
 export type MobileInputStatus = "inactive" | "waiting" | "tilt" | "fallback";
 
@@ -29,8 +42,8 @@ export type MobileInputOptions = {
 };
 
 /**
- * Mobile-only gesture input. Tilt is relative to the first usable reading of
- * each run; pointer gestures become steering only when tilt cannot be used.
+ * Mobile-only gesture input. Tilt is calibrated from the first few readings
+ * of each run; pointer gestures become steering only when tilt cannot be used.
  */
 export class MobileInput {
   private readonly surface: HTMLCanvasElement;
@@ -40,11 +53,13 @@ export class MobileInput {
   private readonly touchCapable: boolean;
   private readonly orientationTimeoutMs: number;
   private status: MobileInputStatus = "inactive";
-  private horizontalIntent: HorizontalIntent = 0;
+  private horizontalIntent = 0;
   private active = false;
   private orientationListening = false;
   private neutralGamma: number | null = null;
   private smoothedGamma: number | null = null;
+  private calibrationGammaTotal = 0;
+  private calibrationSampleCount = 0;
   private readingTimeoutId: number | null = null;
   private permission: "unknown" | "granted" | "denied" = "unknown";
   private primaryPointerId: number | null = null;
@@ -70,7 +85,7 @@ export class MobileInput {
     }
   }
 
-  getHorizontalIntent(): HorizontalIntent {
+  getHorizontalIntent(): number {
     return this.horizontalIntent;
   }
 
@@ -154,6 +169,8 @@ export class MobileInput {
     this.horizontalIntent = 0;
     this.neutralGamma = null;
     this.smoothedGamma = null;
+    this.calibrationGammaTotal = 0;
+    this.calibrationSampleCount = 0;
     this.clearPointers();
     this.clearReadingTimeout();
   }
@@ -186,25 +203,27 @@ export class MobileInput {
   private handleOrientation = (event: DeviceOrientationEvent): void => {
     if (!this.active || typeof event.gamma !== "number") return;
 
-    if (this.neutralGamma === null) {
-      this.neutralGamma = event.gamma;
-      this.smoothedGamma = event.gamma;
+    if (this.calibrationSampleCount < TILT_CALIBRATION_SAMPLES) {
+      this.calibrationGammaTotal += event.gamma;
+      this.calibrationSampleCount += 1;
       this.horizontalIntent = 0;
-      this.clearReadingTimeout();
-      this.setStatus("tilt");
+
+      if (this.calibrationSampleCount === TILT_CALIBRATION_SAMPLES) {
+        this.neutralGamma =
+          this.calibrationGammaTotal / this.calibrationSampleCount;
+        this.smoothedGamma = this.neutralGamma;
+        this.clearReadingTimeout();
+        this.setStatus("tilt");
+      }
       return;
     }
 
+    if (this.neutralGamma === null) return;
     this.smoothedGamma =
       (this.smoothedGamma ?? event.gamma) * (1 - TILT_SMOOTHING) +
       event.gamma * TILT_SMOOTHING;
     const relativeGamma = this.smoothedGamma - this.neutralGamma;
-    this.horizontalIntent =
-      Math.abs(relativeGamma) < TILT_DEAD_ZONE_DEGREES
-        ? 0
-        : relativeGamma < 0
-          ? -1
-          : 1;
+    this.horizontalIntent = mapTiltToHorizontalIntent(relativeGamma);
   };
 
   private useFallback(): void {

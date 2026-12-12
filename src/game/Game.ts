@@ -9,10 +9,7 @@ import {
   type Projectile,
 } from "./entities/projectile/Projectile";
 import { updatePlatformSpringAnimations } from "./entities/spring/Spring";
-import {
-  KeyboardInput,
-  type HorizontalIntent,
-} from "./input/keyboardInput/KeyboardInput";
+import { KeyboardInput } from "./input/keyboardInput/KeyboardInput";
 import {
   createPowerupInventory,
   isArmorPowerupReady,
@@ -127,7 +124,7 @@ export type GameControls = {
 };
 
 export type HorizontalInput = {
-  getHorizontalIntent: () => HorizontalIntent;
+  getHorizontalIntent: () => number;
 };
 
 export class Game {
@@ -391,10 +388,14 @@ export class Game {
 
     const simDt = deltaTime * this.timeScale;
     const mobileIntent = this.horizontalInput?.getHorizontalIntent() ?? 0;
+    const keyboardIntent = this.keyboardInput.getHorizontalIntent();
     const horizontalIntent =
       mobileIntent === 0
-        ? this.keyboardInput.getHorizontalIntent()
+        ? keyboardIntent
         : mobileIntent;
+    const smoothHorizontalMovement =
+      this.horizontalInput !== null &&
+      (mobileIntent !== 0 || keyboardIntent === 0);
     const airJumpAvailableBeforeUpdate = this.player.airJumpAvailable;
     const scoreBeforeUpdate = getScore(this.scoreState);
     const ascensionBeforeUpdate = this.getAscensionUiState();
@@ -406,7 +407,12 @@ export class Game {
     updateMovingPlatforms(this.platforms, simDt, this.canvas.width);
     updatePlatformSpringAnimations(this.platforms, simDt);
     const previousY = this.player.y;
-    updatePlayerPhysics(this.player, simDt, horizontalIntent);
+    updatePlayerPhysics(
+      this.player,
+      simDt,
+      horizontalIntent,
+      smoothHorizontalMovement,
+    );
     applyHorizontalWrap(this.player, this.canvas.width);
     const powerupUpdate = updatePowerups(
       this.player,
