@@ -51,3 +51,13 @@ export const THEME_OPTIONS: readonly GameThemeOption[] = [
     },
   },
 ];
+
+export function getThemePalette(id: GameThemeId): GamePalette {
+  const theme = THEME_OPTIONS.find((option) => option.id === id);
+
+  if (!theme) {
+    throw new Error(`Unknown game theme: ${id}`);
+  }
+
+  return theme.palette;
+}

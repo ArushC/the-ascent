@@ -1,4 +1,5 @@
 import type { Player } from "../player/Player";
+import type { GamePalette } from "../../theme/themeCatalog/themeCatalog";
 
 export const DEFAULT_PROJECTILE_WIDTH = 8;
 export const DEFAULT_PROJECTILE_HEIGHT = 16;
@@ -29,8 +30,8 @@ export class Projectile {
     this.velocityY = velocityY;
   }
 
-  draw(ctx: CanvasRenderingContext2D): void {
-    ctx.fillStyle = PROJECTILE_COLOR;
+  draw(ctx: CanvasRenderingContext2D, palette?: GamePalette): void {
+    ctx.fillStyle = palette?.accent ?? PROJECTILE_COLOR;
     ctx.fillRect(this.x, this.y, this.width, this.height);
   }
 }

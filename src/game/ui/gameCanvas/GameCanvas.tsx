@@ -8,7 +8,10 @@ import { GameMenu, type GameMenuPhase } from "../gameMenu/GameMenu";
 import { getOrCreatePlayerId } from "../../leaderboard/playerIdentity/playerIdentity";
 import { useGameOverLeaderboard } from "../../leaderboard/useGameOverLeaderboard/useGameOverLeaderboard";
 import { useDailyChallenge } from "../../dailyChallenge/useDailyChallenge/useDailyChallenge";
-import type { GameThemeId } from "../../theme/themeCatalog/themeCatalog";
+import {
+  getThemePalette,
+  type GameThemeId,
+} from "../../theme/themeCatalog/themeCatalog";
 import {
   getStoredThemeId,
   storeThemeId,
@@ -25,6 +28,7 @@ export const CANVAS_HEIGHT = 600;
 
 export function GameCanvas({ width, height }: GameCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const gameRef = useRef<Game | null>(null);
   const [uiControls, setUiControls] = useState<GameControls | null>(null);
   const [playerId] = useState(() => getOrCreatePlayerId());
   const [ascensionBannerDismissed, setAscensionBannerDismissed] =
@@ -61,6 +65,7 @@ export function GameCanvas({ width, height }: GameCanvasProps) {
     if (!canvas || !ctx) return;
 
     const game = new Game(canvas, ctx, setUi);
+    gameRef.current = game;
 
     setUiControls({
       beginRun: () => game.beginRun(),
@@ -77,9 +82,16 @@ export function GameCanvas({ width, height }: GameCanvasProps) {
 
     return () => {
       game.stop();
+      if (gameRef.current === game) {
+        gameRef.current = null;
+      }
       setUiControls(null);
     };
   }, []);
+
+  useEffect(() => {
+    gameRef.current?.setThemePalette(getThemePalette(selectedThemeId));
+  }, [selectedThemeId]);
 
   useEffect(() => {
     if (!ui.ascension.voidActive) {

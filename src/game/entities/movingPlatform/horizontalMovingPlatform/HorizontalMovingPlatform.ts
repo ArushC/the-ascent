@@ -11,6 +11,7 @@ import {
   generateRandomMovingPlatformVelocity,
 } from "../random/random";
 import { createMathRng, type Rng } from "../../../rng/seededRng/SeededRng";
+import type { GamePalette } from "../../../theme/themeCatalog/themeCatalog";
 
 const HORIZONTAL_MOVING_PLATFORM_COLOR = "blue";
 
@@ -58,11 +59,11 @@ export class HorizontalMovingPlatform
     constrainHorizontalMovementToBounds(this, canvasWidth);
   }
 
-  draw(ctx: CanvasRenderingContext2D): void {
-    ctx.fillStyle = HORIZONTAL_MOVING_PLATFORM_COLOR;
+  draw(ctx: CanvasRenderingContext2D, palette?: GamePalette): void {
+    ctx.fillStyle = palette?.platform ?? HORIZONTAL_MOVING_PLATFORM_COLOR;
     ctx.fillRect(this.x, this.y, this.width, this.height);
-    drawPlatformSpring(ctx, this);
-    drawPlatformPowerup(ctx, this);
+    drawPlatformSpring(ctx, this, palette);
+    drawPlatformPowerup(ctx, this, palette);
   }
 }
 

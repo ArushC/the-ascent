@@ -93,6 +93,11 @@ import type {
   ChallengeModifiers,
   DailyChallenge,
 } from "../../shared/dailyChallenge/types.ts";
+import {
+  DEFAULT_THEME_ID,
+  getThemePalette,
+  type GamePalette,
+} from "./theme/themeCatalog/themeCatalog";
 
 const MAX_DELTA_MS = 50;
 const NORMAL_TIME_SCALE = 1;
@@ -149,6 +154,7 @@ export class Game {
   private rng: Rng = createMathRng();
   private runMode: RunMode = "classic";
   private activeChallenge: DailyChallenge | null = null;
+  private palette: GamePalette = getThemePalette(DEFAULT_THEME_ID);
 
   constructor(
     canvas: HTMLCanvasElement,
@@ -184,6 +190,10 @@ export class Game {
       cancelAnimationFrame(this.rafId);
       this.rafId = null;
     }
+  }
+
+  setThemePalette(palette: GamePalette): void {
+    this.palette = palette;
   }
 
   beginRun(): void {
@@ -548,7 +558,7 @@ export class Game {
 
     ctx.fillStyle = this.getAscensionUiState().messageReady
       ? ASCENDED_CLEAR_COLOR
-      : "black";
+      : this.palette.background;
     ctx.fillRect(0, 0, canvas.width, canvas.height);
 
     // Save the unshifted canvas state before applying the camera offset.
@@ -556,18 +566,18 @@ export class Game {
     ctx.translate(0, -this.screenTopY);
 
     for (const platform of this.platforms) {
-      platform.draw(ctx);
+      platform.draw(ctx, this.palette);
     }
 
     for (const monster of this.monsters) {
-      monster.draw(ctx);
+      monster.draw(ctx, this.palette);
     }
 
     for (const projectile of this.projectiles) {
-      projectile.draw(ctx);
+      projectile.draw(ctx, this.palette);
     }
 
-    this.player.draw(ctx);
+    this.player.draw(ctx, this.palette);
 
     ctx.restore();
   }

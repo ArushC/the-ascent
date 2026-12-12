@@ -11,6 +11,7 @@ import {
   generateRandomTriangularMonsterPathSize,
 } from "../random/random";
 import { createMathRng, type Rng } from "../../../rng/seededRng/SeededRng";
+import type { GamePalette } from "../../../theme/themeCatalog/themeCatalog";
 
 const TRIANGULAR_PATH_MONSTER_COLOR = "white";
 
@@ -58,7 +59,7 @@ export class TriangularPathMonster implements TriangularPathMonsterEntity {
     this.y = position.y - this.height / 2;
   }
 
-  draw(ctx: CanvasRenderingContext2D): void {
+  draw(ctx: CanvasRenderingContext2D, palette?: GamePalette): void {
     const spikeSize = Math.min(MONSTER_SPIKE_SIZE, this.width / 5);
     const topX = this.x + this.width / 2;
     const topY = this.y + spikeSize;
@@ -67,7 +68,7 @@ export class TriangularPathMonster implements TriangularPathMonsterEntity {
     const leftX = this.x + spikeSize;
 
     // A spike on each corner reinforces the triangular monster silhouette.
-    ctx.fillStyle = MONSTER_SPIKE_COLOR;
+    ctx.fillStyle = palette?.hazard ?? MONSTER_SPIKE_COLOR;
     drawMonsterSpike(
       ctx,
       this.x + this.width / 2,
@@ -96,7 +97,7 @@ export class TriangularPathMonster implements TriangularPathMonsterEntity {
       bottomY,
     );
 
-    ctx.fillStyle = TRIANGULAR_PATH_MONSTER_COLOR;
+    ctx.fillStyle = palette?.hazard ?? TRIANGULAR_PATH_MONSTER_COLOR;
     ctx.beginPath();
     ctx.moveTo(topX, topY);
     ctx.lineTo(rightX, bottomY);

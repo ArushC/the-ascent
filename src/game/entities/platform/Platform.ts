@@ -1,5 +1,6 @@
 import type { PlatformPowerupState } from "../powerup/Powerup";
 import type { PlatformSpringState } from "../spring/Spring";
+import type { GamePalette } from "../../theme/themeCatalog/themeCatalog";
 
 export const DEFAULT_PLATFORM_WIDTH = 90;
 export const DEFAULT_PLATFORM_HEIGHT = 14;
@@ -16,7 +17,7 @@ export interface Platform extends PlatformSpringState, PlatformPowerupState {
   y: number;
   width: number;
   height: number;
-  draw(ctx: CanvasRenderingContext2D): void;
+  draw(ctx: CanvasRenderingContext2D, palette?: GamePalette): void;
 }
 
 export type HorizontalMovingPlatform = Platform & {

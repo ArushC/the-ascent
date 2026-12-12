@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   DEFAULT_THEME_ID,
+  getThemePalette,
   THEME_OPTIONS,
   type GamePalette,
   type GameThemeId,
@@ -40,6 +41,10 @@ describe("themeCatalog", () => {
     expect(THEME_OPTIONS.some((option) => option.id === DEFAULT_THEME_ID)).toBe(
       true,
     );
+  });
+
+  it.each(THEME_OPTIONS)("looks up the $id palette by id", (option) => {
+    expect(getThemePalette(option.id)).toBe(option.palette);
   });
 
   it("mirrors legacy hardcoded colors in the classic palette", () => {
