@@ -16,6 +16,7 @@ import { resolvePowerupCollision } from "../collisionSystem/CollisionSystem";
 
 export type PowerupUpdateResult = {
   inventory: PowerupInventory;
+  didCollectPowerup: boolean;
   didPanelStateChange: boolean;
   didLoseReadyShrinkPowerup: boolean;
   didLoseReadySlowMoPowerup: boolean;
@@ -75,6 +76,7 @@ export function updatePowerups(
 
   return {
     inventory: updatedInventory,
+    didCollectPowerup,
     didPanelStateChange:
       didCollectPowerup || didGenerationFinish || didGeneratingProgress,
     didLoseReadyShrinkPowerup: lostReadyShrinkPowerup,

@@ -1,6 +1,11 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
-import { Game, type GameUiState } from "../../Game";
+import { Game, type GamePhase, type GameUiState } from "../../Game";
 import type { GameControls } from "../../Game";
+import { createGameAudio, type GameAudio } from "../../audio/gameAudio/gameAudio";
+import {
+  getStoredMusicEnabled,
+  storeMusicEnabled,
+} from "../../audio/musicPreference/musicPreference";
 import { AscensionBanner } from "../ascensionBanner/AscensionBanner";
 import { GameHud } from "../gameHud/GameHud";
 import { HelpMenu } from "../helpMenu/HelpMenu";
@@ -38,6 +43,9 @@ export function GameCanvas({ width, height }: GameCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const mobileInputRef = useRef<MobileInput | null>(null);
   const gameRef = useRef<Game | null>(null);
+  const audioRef = useRef<GameAudio | null>(null);
+  const phaseRef = useRef<GamePhase | null>(null);
+  const [musicEnabled, setMusicEnabled] = useState(() => getStoredMusicEnabled());
   const [uiControls, setUiControls] = useState<GameControls | null>(null);
   const [mobileInputStatus, setMobileInputStatus] =
     useState<MobileInputStatus>("inactive");
@@ -54,6 +62,14 @@ export function GameCanvas({ width, height }: GameCanvasProps) {
   const [selectedThemeId, setSelectedThemeId] = useState<GameThemeId>(() =>
     getStoredThemeId(),
   );
+  const selectedThemeIdRef = useRef(selectedThemeId);
+  selectedThemeIdRef.current = selectedThemeId;
+
+  const getAudio = (): GameAudio => {
+    audioRef.current ??= createGameAudio();
+    return audioRef.current;
+  };
+
   const dailyChallengeState = useDailyChallenge();
   const [ui, setUi] = useState<GameUiState>({
     phase: "ready",
@@ -88,6 +104,9 @@ export function GameCanvas({ width, height }: GameCanvasProps) {
       onStatusChange: setMobileInputStatus,
     });
     game = new Game(canvas, ctx, setUi, mobileInput);
+    const audio = getAudio();
+    game.setAudio(audio);
+    game.setRunTheme(selectedThemeIdRef.current);
     mobileInputRef.current = mobileInput;
     gameRef.current = game;
 
@@ -123,6 +142,7 @@ export function GameCanvas({ width, height }: GameCanvasProps) {
 
     return () => {
       game.stop();
+      audio.dispose();
       mobileInput.destroy();
       mobileInputRef.current = null;
       if (gameRef.current === game) {
@@ -140,11 +160,15 @@ export function GameCanvas({ width, height }: GameCanvasProps) {
 
   useEffect(() => {
     const handlePointerDown = (event: PointerEvent) => {
+      getAudio().unlock();
       setPowerupInputModality(
         event.pointerType === "touch" ? "touch" : "desktop",
       );
     };
-    const handleKeyDown = () => setPowerupInputModality("desktop");
+    const handleKeyDown = () => {
+      getAudio().unlock();
+      setPowerupInputModality("desktop");
+    };
 
     window.addEventListener("pointerdown", handlePointerDown, true);
     window.addEventListener("keydown", handleKeyDown, true);
@@ -156,7 +180,33 @@ export function GameCanvas({ width, height }: GameCanvasProps) {
 
   useEffect(() => {
     gameRef.current?.setThemePalette(getThemePalette(selectedThemeId));
+    gameRef.current?.setRunTheme(selectedThemeId);
   }, [selectedThemeId]);
+
+  useEffect(() => {
+    const audio = getAudio();
+    const previousPhase = phaseRef.current;
+    phaseRef.current = ui.phase;
+    audio.setMusicEnabled(musicEnabled);
+    if (!musicEnabled) return;
+
+    if (ui.phase === "over" && previousPhase !== "over") {
+      audio.playGameOver(selectedThemeId);
+      return;
+    }
+
+    if (ui.phase === "playing") {
+      audio.playThemeMusic(selectedThemeId);
+      return;
+    }
+
+    if (ui.phase !== "over") {
+      audio.playMenuMusic();
+      return;
+    }
+
+    audio.resumeMusic();
+  }, [musicEnabled, selectedThemeId, ui.phase]);
 
   useEffect(() => {
     if (!ui.ascension.voidActive) {
@@ -176,6 +226,14 @@ export function GameCanvas({ width, height }: GameCanvasProps) {
   const handleThemeSelect = (id: GameThemeId) => {
     setSelectedThemeId(id);
     storeThemeId(id);
+  };
+
+  const handleToggleMusic = () => {
+    setMusicEnabled((enabled) => {
+      const next = !enabled;
+      storeMusicEnabled(next);
+      return next;
+    });
   };
 
   return (
@@ -212,6 +270,8 @@ export function GameCanvas({ width, height }: GameCanvasProps) {
             }
             selectedThemeId={selectedThemeId}
             onThemeSelect={handleThemeSelect}
+            musicEnabled={musicEnabled}
+            onToggleMusic={handleToggleMusic}
           />
         ) : null}
         {ui.helpOpen && uiControls ? (

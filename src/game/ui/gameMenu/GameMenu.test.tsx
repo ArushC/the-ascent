@@ -34,7 +34,29 @@ describe("GameMenu theme selector", () => {
     expect(markup).toContain("Clear Sky");
     expect(markup).toContain("Clover Field");
     expect(markup).toContain("Petal Court");
+    expect(markup).toContain("Music On");
     expect(markup.match(/class="theme-selector-swatch"/g)?.length).toBe(72);
+  });
+
+  it("shows when music is off", () => {
+    const markup = renderToStaticMarkup(
+      <GameMenu
+        phase="paused"
+        score={0}
+        controls={CONTROLS}
+        leaderboard={{ status: "idle", entries: [] }}
+        dailyChallengeState={{ status: "loading", challenge: null, error: null }}
+        runMode="classic"
+        leaderboardTitle="Your Top Scores"
+        selectedThemeId="classic"
+        onThemeSelect={vi.fn()}
+        musicEnabled={false}
+        onToggleMusic={vi.fn()}
+      />,
+    );
+
+    expect(markup).toContain("Music Off");
+    expect(markup).toContain('aria-pressed="false"');
   });
 });
 
@@ -85,6 +107,8 @@ describe("GameMenu daily challenge CTA", () => {
         leaderboardTitle="Your Top Scores"
         selectedThemeId="classic"
         onThemeSelect={vi.fn()}
+        musicEnabled
+        onToggleMusic={vi.fn()}
       />,
     );
 
@@ -104,6 +128,8 @@ function renderReadyMenu(dailyChallengeState: DailyChallengeLoadState): string {
       leaderboardTitle="Your Top Scores"
       selectedThemeId="classic"
       onThemeSelect={vi.fn()}
+      musicEnabled
+      onToggleMusic={vi.fn()}
     />,
   );
 }
