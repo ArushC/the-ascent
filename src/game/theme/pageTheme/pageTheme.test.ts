@@ -24,14 +24,14 @@ describe("applyThemePageBackground", () => {
 
     applyThemePageBackground("neon", target.style);
 
-    expect(target.getValue()).toBe("#22002f");
+    expect(target.getValue()).toBe("#14001f");
   });
 
   it("restores the prior document style during cleanup", () => {
     const target = createStyleTarget("#123456");
     const restore = applyThemePageBackground("ocean", target.style);
 
-    expect(target.getValue()).toBe("#082f49");
+    expect(target.getValue()).toBe("#073b42");
     restore();
 
     expect(target.getValue()).toBe("#123456");

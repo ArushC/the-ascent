@@ -69,7 +69,7 @@ export class Player {
     ctx.fillRect(this.x, this.y, this.width, this.height);
 
     if (this.armor.equipped) {
-      ctx.strokeStyle = palette?.accent ?? ARMOR_STROKE_COLOR;
+      ctx.strokeStyle = palette?.playerArmor ?? ARMOR_STROKE_COLOR;
       ctx.lineWidth = ARMOR_STROKE_WIDTH;
       ctx.strokeRect(this.x, this.y, this.width, this.height);
     }
@@ -174,11 +174,11 @@ export class Player {
     const thrusterInset = this.width * 0.22;
     const bottomY = this.y + this.height;
 
-    ctx.strokeStyle = palette?.accent ?? ROCKET_HULL_STROKE_COLOR;
+    ctx.strokeStyle = palette?.rocketHull ?? ROCKET_HULL_STROKE_COLOR;
     ctx.lineWidth = ROCKET_HULL_STROKE_WIDTH;
     ctx.strokeRect(this.x, this.y, this.width, this.height);
 
-    ctx.fillStyle = palette?.accent ?? ROCKET_HULL_STROKE_COLOR;
+    ctx.fillStyle = palette?.rocketHull ?? ROCKET_HULL_STROKE_COLOR;
     ctx.beginPath();
     ctx.moveTo(centerX, this.y - noseHeight);
     ctx.lineTo(this.x, this.y);
@@ -186,7 +186,7 @@ export class Player {
     ctx.closePath();
     ctx.fill();
 
-    ctx.fillStyle = palette?.hazard ?? ROCKET_THRUSTER_COLOR;
+    ctx.fillStyle = palette?.rocketThruster ?? ROCKET_THRUSTER_COLOR;
     this.drawThruster(
       ctx,
       this.x + thrusterInset,

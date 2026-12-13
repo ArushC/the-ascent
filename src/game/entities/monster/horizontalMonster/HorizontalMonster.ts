@@ -66,7 +66,7 @@ export class HorizontalMonster implements HorizontalMonsterEntity {
     const bodyHeight = this.height - spikeSize * 2;
 
     // Two spikes on the top and bottom make the wide slider read as dangerous.
-    ctx.fillStyle = palette?.hazard ?? MONSTER_SPIKE_COLOR;
+    ctx.fillStyle = palette?.danger ?? MONSTER_SPIKE_COLOR;
     drawMonsterSpike(
       ctx,
       this.x + this.width * 0.25,
@@ -103,7 +103,7 @@ export class HorizontalMonster implements HorizontalMonsterEntity {
       this.x + this.width * 0.75 - spikeSize,
       bodyY + bodyHeight,
     );
-    ctx.fillStyle = palette?.hazard ?? HORIZONTAL_MONSTER_COLOR;
+    ctx.fillStyle = palette?.monsterHorizontal ?? HORIZONTAL_MONSTER_COLOR;
     ctx.fillRect(bodyX, bodyY, bodyWidth, bodyHeight);
   }
 }

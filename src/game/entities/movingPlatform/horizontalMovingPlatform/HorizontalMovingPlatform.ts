@@ -60,7 +60,8 @@ export class HorizontalMovingPlatform
   }
 
   draw(ctx: CanvasRenderingContext2D, palette?: GamePalette): void {
-    ctx.fillStyle = palette?.platform ?? HORIZONTAL_MOVING_PLATFORM_COLOR;
+    ctx.fillStyle =
+      palette?.platformHorizontal ?? HORIZONTAL_MOVING_PLATFORM_COLOR;
     ctx.fillRect(this.x, this.y, this.width, this.height);
     drawPlatformSpring(ctx, this, palette);
     drawPlatformPowerup(ctx, this, palette);

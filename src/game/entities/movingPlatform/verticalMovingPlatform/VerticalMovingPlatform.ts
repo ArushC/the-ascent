@@ -61,7 +61,7 @@ export class VerticalMovingPlatform implements VerticalMovingPlatformEntity {
   }
 
   draw(ctx: CanvasRenderingContext2D, palette?: GamePalette): void {
-    ctx.fillStyle = palette?.platform ?? VERTICAL_MOVING_PLATFORM_COLOR;
+    ctx.fillStyle = palette?.platformVertical ?? VERTICAL_MOVING_PLATFORM_COLOR;
     ctx.fillRect(this.x, this.y, this.width, this.height);
     drawPlatformSpring(ctx, this, palette);
     drawPlatformPowerup(ctx, this, palette);

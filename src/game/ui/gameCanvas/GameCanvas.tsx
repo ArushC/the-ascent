@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { Game, type GameUiState } from "../../Game";
 import type { GameControls } from "../../Game";
 import { AscensionBanner } from "../ascensionBanner/AscensionBanner";
@@ -9,7 +9,9 @@ import { getOrCreatePlayerId } from "../../leaderboard/playerIdentity/playerIden
 import { useGameOverLeaderboard } from "../../leaderboard/useGameOverLeaderboard/useGameOverLeaderboard";
 import { useDailyChallenge } from "../../dailyChallenge/useDailyChallenge/useDailyChallenge";
 import {
+  getThemeOption,
   getThemePalette,
+  type GameThemeOption,
   type GameThemeId,
 } from "../../theme/themeCatalog/themeCatalog";
 import {
@@ -169,6 +171,7 @@ export function GameCanvas({ width, height }: GameCanvasProps) {
 
   const menuPhase: GameMenuPhase | null =
     ui.phase === "playing" ? null : ui.phase;
+  const themeOption = getThemeOption(selectedThemeId);
 
   const handleThemeSelect = (id: GameThemeId) => {
     setSelectedThemeId(id);
@@ -177,7 +180,7 @@ export function GameCanvas({ width, height }: GameCanvasProps) {
 
   return (
     <div className="game-frame">
-      <div className="game-shell">
+      <div className="game-shell" style={getThemeStyle(themeOption)}>
         <canvas ref={canvasRef} width={width} height={height} />
         {uiControls ? (
           <GameHud
@@ -220,4 +223,21 @@ export function GameCanvas({ width, height }: GameCanvasProps) {
       </div>
     </div>
   );
+}
+
+type ThemeCssProperties = CSSProperties & Record<`--game-${string}`, string>;
+
+function getThemeStyle(option: GameThemeOption): ThemeCssProperties {
+  return {
+    "--game-page": option.pageBackground,
+    "--game-canvas": option.palette.background,
+    "--game-text": option.ui.text,
+    "--game-surface": option.ui.surface,
+    "--game-border-muted-color": option.ui.borderMuted,
+    "--game-backdrop": option.ui.backdrop,
+    "--game-notice-bg": option.ui.noticeBackground,
+    "--game-ascension-banner-bg": option.ui.ascensionBannerBackground,
+    "--game-shadow-color": option.ui.shadow,
+    "--game-powerup-armed-color": option.palette.powerupFill,
+  };
 }

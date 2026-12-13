@@ -28,10 +28,10 @@ describe("GameMenu theme selector", () => {
     });
 
     expect(markup).toContain("Theme");
-    expect(markup).toContain("Classic");
-    expect(markup).toContain("Neon");
-    expect(markup).toContain("Ocean");
-    expect(markup.match(/class="theme-selector-swatch"/g)?.length).toBe(15);
+    expect(markup).toContain("Paper Arcade");
+    expect(markup).toContain("Cyber Void");
+    expect(markup).toContain("Coral Reef");
+    expect(markup.match(/class="theme-selector-swatch"/g)?.length).toBe(36);
   });
 });
 
