@@ -29,6 +29,7 @@ describe("updatePowerups", () => {
 
     expect(platform.hasPowerup).toBe(false);
     expect(result.inventory.status).toBe("generating");
+    expect(result.didCollectPowerup).toBe(true);
     expect(result.didPanelStateChange).toBe(true);
     expect(result.didLoseReadyShrinkPowerup).toBe(false);
     expect(result.didLoseReadySlowMoPowerup).toBe(false);
@@ -106,6 +107,7 @@ describe("updatePowerups", () => {
         label: "Shrink",
       },
     });
+    expect(result.didCollectPowerup).toBe(false);
     expect(result.didPanelStateChange).toBe(true);
     expect(result.didLoseReadyShrinkPowerup).toBe(false);
     expect(result.didLoseReadySlowMoPowerup).toBe(false);

@@ -12,12 +12,14 @@ import {
 } from "../../entities/spring/Spring";
 import { INITIAL_JUMP_VELOCITY, SPRING_JUMP_VELOCITY } from "../physicsSystem/PhysicsSystem";
 
+export type PlatformLandingKind = "none" | "platform" | "spring";
+
 export function resolvePlatformLanding(
   player: Player,
   platforms: readonly Platform[],
   previousY: number,
-): boolean {
-  if (player.velocityY <= 0) return false;
+): PlatformLandingKind {
+  if (player.velocityY <= 0) return "none";
 
   const previousBottom = previousY + player.height;
   const currentBottom = player.y + player.height;
@@ -41,18 +43,18 @@ export function resolvePlatformLanding(
     }
   }
 
-  if (landingPlatform === null) return false;
+  if (landingPlatform === null) return "none";
 
   player.y = landingPlatform.y - player.height;
   player.refreshAirJump();
   if (playerOverlapsSpringHitZone(player, landingPlatform)) {
     triggerPlatformSpring(landingPlatform);
     player.velocityY = -SPRING_JUMP_VELOCITY;
-    return true;
+    return "spring";
   }
 
   player.velocityY = -INITIAL_JUMP_VELOCITY;
-  return false;
+  return "platform";
 }
 
 export function resolvePowerupCollision(

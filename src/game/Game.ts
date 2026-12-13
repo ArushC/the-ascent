@@ -91,9 +91,15 @@ import type {
   DailyChallenge,
 } from "../../shared/dailyChallenge/types.ts";
 import {
+  silentGameAudio,
+  type GameAudio,
+} from "./audio/gameAudio/gameAudio";
+import type { SoundEffectId } from "./audio/themeScore/themeScore";
+import {
   DEFAULT_THEME_ID,
   getThemePalette,
   type GamePalette,
+  type GameThemeId,
 } from "./theme/themeCatalog/themeCatalog";
 
 const MAX_DELTA_MS = 50;
@@ -152,6 +158,9 @@ export class Game {
   private scoreState: ScoreState;
   private ascensionState: AscensionState = createAscensionState();
   private hasBouncedOnSpring = false;
+  private armorBumpActive = false;
+  private runThemeId: GameThemeId = DEFAULT_THEME_ID;
+  private audio: GameAudio = silentGameAudio;
   private phase: GamePhase = "ready";
   private helpOpen = false;
   private rng: Rng = createMathRng();
@@ -192,6 +201,7 @@ export class Game {
   stop(): void {
     this.running = false;
     this.keyboardInput.destroy();
+    this.audio.setRocketHum(false, this.runThemeId);
 
     if (this.rafId !== null) {
       cancelAnimationFrame(this.rafId);
@@ -201,6 +211,15 @@ export class Game {
 
   setThemePalette(palette: GamePalette): void {
     this.palette = palette;
+  }
+
+  setRunTheme(themeId: GameThemeId): void {
+    this.runThemeId = themeId;
+  }
+
+  setAudio(audio: GameAudio): void {
+    this.audio.setRocketHum(false, this.runThemeId);
+    this.audio = audio;
   }
 
   beginRun(): void {
@@ -295,6 +314,9 @@ export class Game {
     if (this.player.projectile.sizeMode === "large") {
       recordPowerupUse(this.powerupUsageHistory, BIG_SHOT_POWERUP_ID);
     }
+    this.playEffect(
+      this.player.projectile.sizeMode === "large" ? "shootBig" : "shoot",
+    );
   }
 
   activatePowerup(): void {
@@ -310,25 +332,34 @@ export class Game {
       case SHRINK_POWERUP_ID:
         this.player.toggleSize();
         recordPowerupUse(this.powerupUsageHistory, SHRINK_POWERUP_ID);
+        this.playEffect(this.player.sizeMode === "small" ? "shrinkDown" : "shrinkUp");
         break;
       case SLOW_MO_POWERUP_ID:
         this.toggleTimeScale();
         recordPowerupUse(this.powerupUsageHistory, SLOW_MO_POWERUP_ID);
+        this.playEffect(
+          this.timeScale === NORMAL_TIME_SCALE ? "slowMoOff" : "slowMoOn",
+        );
         break;
       case ARMOR_POWERUP_ID:
         this.player.toggleArmor();
         recordPowerupUse(this.powerupUsageHistory, ARMOR_POWERUP_ID);
+        if (this.player.armor.equipped) this.playEffect("armorOn");
         break;
       case DOUBLE_JUMP_POWERUP_ID:
         if (!this.player.tryAirJump()) return;
         recordPowerupUse(this.powerupUsageHistory, DOUBLE_JUMP_POWERUP_ID);
+        this.playEffect("doubleJump");
         break;
       case BIG_SHOT_POWERUP_ID:
         this.player.toggleProjectileSize();
+        if (this.player.projectile.sizeMode === "large") this.playEffect("bigShotOn");
         break;
       case ROCKET_POWERUP_ID:
         this.player.toggleRocket();
         recordPowerupUse(this.powerupUsageHistory, ROCKET_POWERUP_ID);
+        if (this.player.rocket.active) this.playEffect("rocketOn");
+        this.syncRocketHum();
         break;
       default:
         return;
@@ -446,19 +477,35 @@ export class Game {
     if (powerupUpdate.didLoseReadyRocketPowerup) {
       this.player.resetRocket();
     }
-    if (resolvePlatformLanding(this.player, this.platforms, previousY)) {
+    if (powerupUpdate.didCollectPowerup) {
+      this.playEffect("pickup");
+    }
+    const landing = resolvePlatformLanding(
+      this.player,
+      this.platforms,
+      previousY,
+    );
+    if (landing === "spring") {
       this.hasBouncedOnSpring = true;
+      this.playEffect("spring");
+    } else if (landing === "platform") {
+      this.playEffect("landing");
     }
 
     if (this.player.armor.equipped) {
-      resolveArmoredMonsterCollision(this.player, this.monsters);
-    } else if (
-      this.monsters.some((monster) =>
-        playerCollidesWithMonster(this.player, monster),
-      )
-    ) {
-      this.setPhase("over");
-      return;
+      const bumped = resolveArmoredMonsterCollision(this.player, this.monsters);
+      if (bumped && !this.armorBumpActive) this.playEffect("armorHit");
+      this.armorBumpActive = bumped;
+    } else {
+      this.armorBumpActive = false;
+      if (
+        this.monsters.some((monster) =>
+          playerCollidesWithMonster(this.player, monster),
+        )
+      ) {
+        this.setPhase("over");
+        return;
+      }
     }
 
     this.screenTopY = updateCamera(
@@ -513,6 +560,8 @@ export class Game {
     ) {
       this.publishCurrentUiState();
     }
+
+    this.syncRocketHum();
   }
 
   private updateAscension(): void {
@@ -532,6 +581,7 @@ export class Game {
 
     if (update.didBegin) {
       this.clearEntitiesAboveCamera();
+      this.playEffect("ascension");
     }
   }
 
@@ -609,6 +659,7 @@ export class Game {
     this.powerupUsageHistory = createPowerupUsageHistory();
     this.ascensionState = createAscensionState();
     this.hasBouncedOnSpring = false;
+    this.armorBumpActive = false;
     this.timeScale = NORMAL_TIME_SCALE;
     this.screenTopY = 0;
   }
@@ -617,7 +668,19 @@ export class Game {
     if (this.phase === phase) return;
 
     this.phase = phase;
+    this.syncRocketHum();
     this.publishCurrentUiState();
+  }
+
+  private playEffect(effect: SoundEffectId): void {
+    this.audio.playEffect(effect, this.runThemeId);
+  }
+
+  private syncRocketHum(): void {
+    this.audio.setRocketHum(
+      this.phase === "playing" && this.player.rocket.active,
+      this.runThemeId,
+    );
   }
 
   private publishCurrentUiState(): void {

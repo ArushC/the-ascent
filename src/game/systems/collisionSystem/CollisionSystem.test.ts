@@ -35,7 +35,7 @@ describe("resolvePlatformLanding", () => {
     expect(player.y).toBe(platform.y - player.height);
     expect(player.velocityY).toBe(-INITIAL_JUMP_VELOCITY);
     expect(player.airJumpAvailable).toBe(true);
-    expect(usedSpringBounce).toBe(false);
+    expect(usedSpringBounce).toBe("platform");
   });
 
   it("does not land when the player is moving upward", () => {
@@ -51,7 +51,7 @@ describe("resolvePlatformLanding", () => {
 
     expect(player.y).toBe(originalY);
     expect(player.velocityY).toBe(originalVelocityY);
-    expect(usedSpringBounce).toBe(false);
+    expect(usedSpringBounce).toBe("none");
   });
 
   it("does not land when the player is not moving vertically", () => {
@@ -174,7 +174,7 @@ describe("resolvePlatformLanding", () => {
     expect(player.velocityY).toBe(-SPRING_JUMP_VELOCITY);
     expect(player.airJumpAvailable).toBe(true);
     expect(platform.springActivationMs).toBe(SPRING_ACTIVATION_DURATION_MS);
-    expect(usedSpringBounce).toBe(true);
+    expect(usedSpringBounce).toBe("spring");
   });
 
   it("uses normal bounce when the player lands on a spring platform but misses the spring", () => {
@@ -195,7 +195,7 @@ describe("resolvePlatformLanding", () => {
     expect(player.y).toBe(platform.y - player.height);
     expect(player.velocityY).toBe(-INITIAL_JUMP_VELOCITY);
     expect(platform.springActivationMs).toBe(0);
-    expect(usedSpringBounce).toBe(false);
+    expect(usedSpringBounce).toBe("platform");
   });
 
   it("lands when a vertical moving platform sweeps upward during the frame", () => {

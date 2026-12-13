@@ -207,6 +207,10 @@
   cursor: pointer;
 }
 
+.game-music-toggle {
+  margin-top: var(--game-space-sm);
+}
+
 .game-menu-tooltip {
   position: fixed;
   z-index: 3;

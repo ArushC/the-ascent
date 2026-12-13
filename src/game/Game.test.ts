@@ -1,5 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import type { Player } from "./entities/player/Player";
+import { silentGameAudio, type GameAudio } from "./audio/gameAudio/gameAudio";
+import type { SoundEffectId } from "./audio/themeScore/themeScore";
 import { Game } from "./Game";
 import {
   KeyboardInput,
@@ -131,5 +133,33 @@ describe("Game unified powerup action", () => {
     game.activatePowerup();
 
     expect(internals.player.armor.equipped).toBe(false);
+  });
+});
+
+describe("Game sound cues", () => {
+  it("plays a cue for each powerup use and a heavier shot while big shot is on", () => {
+    const effects: SoundEffectId[] = [];
+    const audio: GameAudio = {
+      ...silentGameAudio,
+      playEffect: (effect) => {
+        effects.push(effect);
+      },
+    };
+    const { game, internals } = createTestGame();
+    game.setAudio(audio);
+    game.setRunTheme("neon");
+    game.beginRun();
+
+    holdPowerup(internals, "shrink", "Shrink");
+    game.activatePowerup();
+    game.activatePowerup();
+
+    holdPowerup(internals, "bigShot", "Big Shot");
+    game.activatePowerup();
+    game.shoot();
+    game.activatePowerup();
+    game.shoot();
+
+    expect(effects).toEqual(["shrinkDown", "shrinkUp", "bigShotOn", "shootBig", "shoot"]);
   });
 });

@@ -29,6 +29,8 @@ type GameMenuProps = {
   leaderboardTitle: string;
   selectedThemeId: GameThemeId;
   onThemeSelect: (id: GameThemeId) => void;
+  musicEnabled: boolean;
+  onToggleMusic: () => void;
 };
 
 type GameMenuAction = {
@@ -71,6 +73,8 @@ export function GameMenu({
   leaderboardTitle,
   selectedThemeId,
   onThemeSelect,
+  musicEnabled,
+  onToggleMusic,
 }: GameMenuProps) {
   const title = MENU_TITLES[phase];
   const dailyMenu = getDailyChallengeMenuModel(dailyChallengeState);
@@ -102,6 +106,14 @@ export function GameMenu({
         ) : (
           <GameMenuActions actions={getMenuActions(phase, controls)} />
         )}
+        <button
+          className="game-btn game-music-toggle"
+          type="button"
+          aria-pressed={musicEnabled}
+          onClick={onToggleMusic}
+        >
+          {musicEnabled ? "Music On" : "Music Off"}
+        </button>
       </div>
     </div>
   );
