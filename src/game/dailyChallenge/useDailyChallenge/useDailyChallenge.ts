@@ -3,6 +3,7 @@ import {
   fetchDailyChallenge,
   type DailyChallenge,
 } from "../../../api/dailyChallenge";
+import { DAILY_CHALLENGE_ENABLED } from "../dailyChallengeEnabled/dailyChallengeEnabled";
 
 export type DailyChallengeLoadState =
   | { status: "idle"; challenge: null; error: null }
@@ -10,9 +11,10 @@ export type DailyChallengeLoadState =
   | { status: "loaded"; challenge: DailyChallenge; error: null }
   | { status: "error"; challenge: null; error: Error };
 
-/** Fetches the menu's daily challenge. */
+/** Fetches the menu's daily challenge when the feature is enabled. */
 export function useDailyChallenge(
   fetchChallenge = fetchDailyChallenge,
+  enabled = DAILY_CHALLENGE_ENABLED,
 ): DailyChallengeLoadState {
   const [state, setState] = useState<DailyChallengeLoadState>({
     status: "idle",
@@ -21,6 +23,8 @@ export function useDailyChallenge(
   });
 
   useEffect(() => {
+    if (!enabled) return;
+
     let isCurrentRequest = true;
 
     async function loadChallenge(): Promise<void> {
@@ -44,7 +48,7 @@ export function useDailyChallenge(
     return () => {
       isCurrentRequest = false;
     };
-  }, [fetchChallenge]);
+  }, [enabled, fetchChallenge]);
 
   return state;
 }
