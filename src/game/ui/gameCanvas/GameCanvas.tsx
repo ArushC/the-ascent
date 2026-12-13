@@ -23,12 +23,13 @@ import {
   getStoredThemeId,
   storeThemeId,
 } from "../../theme/themePreference/themePreference";
+import { getPowerupArmedColor } from "../../theme/powerupArmedColor/powerupArmedColor";
+import { applyThemePageBackground } from "../../theme/pageTheme/pageTheme";
 import {
   MobileInput,
   type MobileInputStatus,
 } from "../../input/mobileInput/MobileInput";
 import type { PowerupInputModality } from "../powerupPanel/PowerupPanel";
-import { applyThemePageBackground } from "../../theme/pageTheme/pageTheme";
 import "./game-ui.css";
 
 type GameCanvasProps = {
@@ -298,6 +299,6 @@ function getThemeStyle(option: GameThemeOption): ThemeCssProperties {
     "--game-notice-bg": option.ui.noticeBackground,
     "--game-ascension-banner-bg": option.ui.ascensionBannerBackground,
     "--game-shadow-color": option.ui.shadow,
-    "--game-powerup-armed-color": option.palette.powerupFill,
+    "--game-powerup-armed-color": getPowerupArmedColor(option),
   };
 }
