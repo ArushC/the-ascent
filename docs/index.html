@@ -31,6 +31,7 @@
     .controls { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem 2rem; margin-top: 1rem; }
     .hint { border-top: 1px solid var(--line); padding: 1.25rem 0 .5rem; }
     .hint p { color: var(--quiet); }
+    .hint + .hint { margin-top: 1rem; }
     @media (max-width: 42rem) { .hero, .controls { grid-template-columns: 1fr; } .art { display: none; } }
   </style>
 </head>
@@ -71,6 +72,10 @@
     <section class="hint" aria-labelledby="win-title">
       <h2 id="win-title">How to win</h2>
       <p>There’s no last platform, so you can keep climbing and try to beat your best score. There’s also a secret way to win.</p>
+    </section>
+    <section class="hint" aria-labelledby="scores-title">
+      <h2 id="scores-title">Will my scores be saved?</h2>
+      <p>Scores are saved on the game server. Your browser remembers which ones are yours, so they won’t follow you to a different browser or device. Clearing this site’s data also breaks that link. The leaderboard can reset when the game is updated. If you want to keep a record of a score, take a screenshot.</p>
     </section>
   </main>
 </body>
