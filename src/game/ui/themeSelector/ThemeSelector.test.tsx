@@ -16,7 +16,12 @@ describe("ThemeSelector", () => {
     expect(markup).toContain("Paper Arcade");
     expect(markup).toContain("Cyber Void");
     expect(markup).toContain("Coral Reef");
-    expect(markup.match(/class="theme-selector-swatch"/g)?.length).toBe(36);
+    expect(markup).toContain("Clear Sky");
+    expect(markup).toContain("Clover Field");
+    expect(markup).toContain("Petal Court");
+    expect(markup.match(/class="theme-selector-swatch"/g)?.length).toBe(
+      THEME_OPTIONS.length * 12,
+    );
   });
 
   it("marks the selected option as checked", () => {
