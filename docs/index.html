@@ -4,45 +4,79 @@
   <meta name="google-site-verification" content="ENBkf6021yu6A09ifw4Kz9yZZXuvHcWYYsCdsO9J-Nw" />
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta name="description" content="Looking for a free browser game like Doodle Jump? Learn how The Ascent plays, including its desktop and mobile controls, power-ups, and high scores." />
+  <meta name="description" content="Play The Ascent, a free browser game by Arush Chhatrapati. Bounce up moving platforms, time your power-ups, and discover a secret ending." />
+  <meta name="author" content="Arush Chhatrapati" />
   <link rel="canonical" href="https://arushc.github.io/the-ascent/" />
   <link rel="icon" type="image/svg+xml" href="https://p01--the-ascent--466m6q6lf2td.code.run/favicon.svg" />
-  <title>A Free Browser Game Like Doodle Jump | The Ascent</title>
+  <title>The Ascent | Free Browser Game Like Doodle Jump</title>
   <style>
-    :root { color-scheme: dark; font: 100%/1.65 system-ui, sans-serif; background: #101411; color: #f2f5ef; }
+    :root { color-scheme: light; font: 100%/1.6 system-ui, sans-serif; color: #202822; background: #faf9f4; --green: #24533d; --soft: #edf2e7; --quiet: #495a50; --line: #d8dfd2; }
+    *, *::before, *::after { box-sizing: border-box; }
     body { margin: 0; }
-    main { max-width: 42rem; margin: auto; padding: clamp(2rem, 7vw, 5rem) 1.25rem; }
-    h1 { font-size: clamp(2.2rem, 6vw, 4rem); line-height: 1.08; letter-spacing: -.045em; margin: .4rem 0 1rem; }
-    h2 { font-size: 1.35rem; margin: 2.1rem 0 .25rem; }
-    p { margin: .35rem 0 .8rem; }
-    a { color: #c3f3a2; }
-    a:focus-visible { outline: 2px solid #fff; outline-offset: 4px; }
-    .eyebrow { color: #c3f3a2; font-size: .9rem; font-weight: 750; letter-spacing: .07em; text-transform: uppercase; }
-    .play { display: inline-block; margin-top: .5rem; padding: .65rem 1rem; border-radius: .4rem; background: #c3f3a2; color: #13200e; font-weight: 750; text-decoration: none; }
+    main { max-width: 60rem; margin: auto; padding: clamp(1.15rem, 4vw, 2.6rem); }
+    .hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(12rem, .55fr); align-items: center; gap: clamp(1rem, 5vw, 4rem); padding: clamp(1.35rem, 5vw, 3rem); background: var(--soft); border: 1px solid var(--line); border-radius: 1.4rem; }
+    h1, h2, h3, p { margin: 0; }
+    h1 { font-size: clamp(2.8rem, 8vw, 5rem); line-height: 1; letter-spacing: -.065em; margin: .48rem 0 .75rem; }
+    h2 { font-size: clamp(1.4rem, 4vw, 1.8rem); letter-spacing: -.025em; line-height: 1.2; margin-bottom: .65rem; }
+    h3 { font-size: 1rem; margin-bottom: .25rem; }
+    p + p { margin-top: .65rem; }
+    a { color: var(--green); }
+    a:focus-visible { outline: 3px solid #745709; outline-offset: 4px; }
+    .eyebrow { color: var(--green); font-size: .85rem; font-weight: 750; letter-spacing: .07em; text-transform: uppercase; }
+    .byline { color: var(--quiet); margin-bottom: 1rem; font-size: .95rem; }
+    .play { display: inline-flex; align-items: center; min-height: 46px; margin-top: 1.2rem; padding: .65rem 1.1rem; border-radius: .5rem; background: var(--green); color: #fff; font-weight: 750; text-decoration: none; }
     .play:hover { text-decoration: underline; }
+    .art { display: block; width: 100%; max-width: 16rem; justify-self: center; }
+    .guide { display: grid; grid-template-columns: 1.1fr 1fr; gap: clamp(1.15rem, 4vw, 2.6rem); margin: clamp(1.5rem, 5vw, 2.75rem) 0; }
+    ul { margin: .6rem 0 0; padding-left: 1.25rem; }
+    li + li { margin-top: .5rem; }
+    .controls p + h3 { margin-top: .8rem; }
+    .hint { border-top: 1px solid var(--line); padding: 1.25rem 0 .5rem; }
+    .hint p { color: var(--quiet); }
+    @media (max-width: 42rem) { .hero, .guide { grid-template-columns: 1fr; } .art { display: none; } }
   </style>
 </head>
 <body>
   <main>
-    <header>
-      <p class="eyebrow">The Ascent · Play in your browser</p>
-      <h1>A free jumping game like Doodle Jump</h1>
-      <p>The Ascent is an endless arcade platformer. Land on the next platform, grab stars for power-ups, and see how high you can climb. It runs in your browser on desktop and mobile.</p>
-      <a class="play" href="https://p01--the-ascent--466m6q6lf2td.code.run/">Play The Ascent</a>
+    <header class="hero">
+      <div>
+        <p class="eyebrow">Free browser game</p>
+        <h1>The Ascent</h1>
+        <p class="byline">Created by Arush Chhatrapati</p>
+        <p>You bounce automatically. Steer onto the next platform, dodge monsters, and see how high you can climb. Play on your phone or computer, no download needed.</p>
+        <a class="play" href="https://p01--the-ascent--466m6q6lf2td.code.run/">Play The Ascent</a>
+      </div>
+      <svg class="art" viewBox="0 0 240 200" aria-hidden="true" focusable="false">
+        <path d="M54 158 Q86 79 132 113 Q166 130 190 48" fill="none" stroke="#779985" stroke-width="2" stroke-dasharray="4 7" stroke-linecap="round" />
+        <rect x="30" y="157" width="68" height="8" rx="4" fill="#70947c" />
+        <rect x="118" y="119" width="64" height="8" rx="4" fill="#90ac87" />
+        <rect x="54" y="77" width="50" height="8" rx="4" fill="#a7bba0" />
+        <rect x="167" y="51" width="50" height="8" rx="4" fill="#24533d" />
+        <circle cx="151" cy="93" r="8" fill="#24533d" />
+        <path d="M190 19l2.5 7.5 7.5 2.5-7.5 2.5-2.5 7.5-2.5-7.5-7.5-2.5 7.5-2.5Z" fill="#a07326" />
+      </svg>
     </header>
-    <section>
-      <h2>What feels like Doodle Jump?</h2>
-      <p>You keep bouncing upward, steer from platform to platform, and try to beat your best score before you fall. The Ascent is an independent game inspired by that setup.</p>
-      <p>Here, platforms are procedurally generated, stars give you powers to activate when you need them, and you can submit your score to the leaderboard. Picking up a new power-up replaces the one you’re holding, so use it before grabbing the next star if you want to keep its benefit.</p>
-    </section>
-    <section>
-      <h2>How do I play?</h2>
-      <ul>
-        <li><strong>Desktop:</strong> Steer with the arrow keys or A and D. Press Space to shoot, E to use a power-up, and P or Escape to pause.</li>
-        <li><strong>Mobile:</strong> Tilt to steer, or drag if tilt is unavailable. Tap the playfield to shoot and tap the power-up chip to activate it.</li>
-      </ul>
-      <p>For your first few runs, aim for the next safe platform rather than chasing every star.</p>
-    </section>
+    <div class="guide">
+      <section>
+        <h2>How is it different from Doodle Jump?</h2>
+        <p>The Ascent borrows the automatic bounce, then gives you more decisions about what to do on the way up.</p>
+        <ul>
+          <li><strong>Save a power-up for the right moment.</strong> A star gives you one ability, like slow motion or a double jump. Use it when you need it, but the next star replaces it.</li>
+          <li><strong>The route gets trickier as you climb.</strong> The layout changes each run. Higher up, gaps widen and more platforms move.</li>
+        </ul>
+      </section>
+      <section class="controls">
+        <h2>Controls</h2>
+        <h3>Computer</h3>
+        <p>Use the left and right arrows (or A and D) to steer. Press Space to shoot and E to use your power-up.</p>
+        <h3>Phone</h3>
+        <p>Tilt to steer, or drag if tilt isn’t available. Tap the game to shoot. Tap the power-up icon to use it.</p>
+      </section>
+    </div>
+    <aside class="hint" aria-labelledby="hint-title">
+      <h2 id="hint-title">A small hint</h2>
+      <p>There’s a secret ending. Try more than your favorite trick in a single run, then keep climbing.</p>
+    </aside>
   </main>
 </body>
 </html>
