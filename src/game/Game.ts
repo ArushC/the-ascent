@@ -90,6 +90,7 @@ import type {
   ChallengeModifiers,
   DailyChallenge,
 } from "../../shared/dailyChallenge/types.ts";
+import { DAILY_CHALLENGE_ENABLED } from "./dailyChallenge/dailyChallengeEnabled/dailyChallengeEnabled";
 import {
   silentGameAudio,
   type GameAudio,
@@ -234,7 +235,7 @@ export class Game {
   }
 
   beginDailyRun(challenge: DailyChallenge): void {
-    if (this.phase !== "ready") return;
+    if (!DAILY_CHALLENGE_ENABLED || this.phase !== "ready") return;
 
     this.runMode = "daily";
     this.activeChallenge = challenge;

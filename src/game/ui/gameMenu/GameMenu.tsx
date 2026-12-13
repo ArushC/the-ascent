@@ -11,6 +11,7 @@ import { Leaderboard } from "../leaderboard/Leaderboard";
 import type { LeaderboardState } from "../../leaderboard/state/leaderboardState";
 import type { DailyChallenge } from "../../../../shared/dailyChallenge/types.ts";
 import { getChallengeDifferenceHint } from "../../../../shared/dailyChallenge/challengeDifferenceHint.ts";
+import { DAILY_CHALLENGE_ENABLED } from "../../dailyChallenge/dailyChallengeEnabled/dailyChallengeEnabled";
 import type { DailyChallengeLoadState } from "../../dailyChallenge/useDailyChallenge/useDailyChallenge";
 import type { GameThemeId } from "../../theme/themeCatalog/themeCatalog";
 import { THEME_OPTIONS } from "../../theme/themeCatalog/themeCatalog";
@@ -25,6 +26,7 @@ type GameMenuProps = {
   controls: GameControls;
   leaderboard: LeaderboardState;
   dailyChallengeState: DailyChallengeLoadState;
+  dailyChallengeEnabled?: boolean;
   runMode: RunMode;
   leaderboardTitle: string;
   selectedThemeId: GameThemeId;
@@ -69,6 +71,7 @@ export function GameMenu({
   controls,
   leaderboard,
   dailyChallengeState,
+  dailyChallengeEnabled = DAILY_CHALLENGE_ENABLED,
   runMode,
   leaderboardTitle,
   selectedThemeId,
@@ -77,7 +80,9 @@ export function GameMenu({
   onToggleMusic,
 }: GameMenuProps) {
   const title = MENU_TITLES[phase];
-  const dailyMenu = getDailyChallengeMenuModel(dailyChallengeState);
+  const dailyMenu = dailyChallengeEnabled
+    ? getDailyChallengeMenuModel(dailyChallengeState)
+    : null;
 
   return (
     <div className="game-menu-backdrop">
@@ -131,7 +136,7 @@ function GameMenuBody({
   GameMenuProps,
   "phase" | "score" | "leaderboard" | "runMode" | "leaderboardTitle"
 > & {
-  dailyMenu: DailyChallengeMenuModel;
+  dailyMenu: DailyChallengeMenuModel | null;
 }) {
   if (phase === "over") {
     return (
@@ -143,15 +148,13 @@ function GameMenuBody({
   }
 
   if (phase === "ready") {
-    return isRenderableDetail(dailyMenu.readyDetail)
+    return dailyMenu && isRenderableDetail(dailyMenu.readyDetail)
       ? dailyMenu.readyDetail
       : null;
   }
 
-  if (phase === "paused" && runMode === "daily") {
-    return dailyMenu.challenge ? (
-      <DailyChallengeSummary dailyChallenge={dailyMenu.challenge} />
-    ) : null;
+  if (phase === "paused" && runMode === "daily" && dailyMenu?.challenge) {
+    return <DailyChallengeSummary dailyChallenge={dailyMenu.challenge} />;
   }
 
   return null;
@@ -177,25 +180,29 @@ function DailyChallengeSummary({
 function ReadyMenuActions({
   controls,
   dailyMenu,
-}: Pick<GameMenuProps, "controls"> & { dailyMenu: DailyChallengeMenuModel }) {
-  return (
-    <GameMenuActions
-      actions={[
-        { label: "Start", onSelect: controls.beginRun },
-        {
-          label: "Daily Challenge",
-          onSelect: () => {
-            if (dailyMenu.challenge) {
-              controls.beginDailyRun(dailyMenu.challenge);
-            }
-          },
-          disabled: dailyMenu.dailyActionDisabled,
-          tooltip: dailyMenu.dailyActionTooltip,
-        },
-        { label: "Help", onSelect: controls.toggleHelp },
-      ]}
-    />
-  );
+}: Pick<GameMenuProps, "controls"> & {
+  dailyMenu: DailyChallengeMenuModel | null;
+}) {
+  const actions: GameMenuAction[] = [
+    { label: "Start", onSelect: controls.beginRun },
+  ];
+
+  if (dailyMenu) {
+    actions.push({
+      label: "Daily Challenge",
+      onSelect: () => {
+        if (dailyMenu.challenge) {
+          controls.beginDailyRun(dailyMenu.challenge);
+        }
+      },
+      disabled: dailyMenu.dailyActionDisabled,
+      tooltip: dailyMenu.dailyActionTooltip,
+    });
+  }
+
+  actions.push({ label: "Help", onSelect: controls.toggleHelp });
+
+  return <GameMenuActions actions={actions} />;
 }
 
 function getDailyChallengeMenuModel(
