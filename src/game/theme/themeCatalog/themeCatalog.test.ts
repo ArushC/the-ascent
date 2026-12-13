@@ -36,13 +36,19 @@ describe("themeCatalog", () => {
       "classic",
       "neon",
       "ocean",
+      "clear",
+      "clover",
+      "petal",
     ]);
     expect(THEME_OPTIONS.map(({ label }) => label)).toEqual([
       "Paper Arcade",
       "Cyber Void",
       "Coral Reef",
+      "Clear Sky",
+      "Clover Field",
+      "Petal Court",
     ]);
-    expect(new Set(THEME_OPTIONS.map(({ id }) => id)).size).toBe(3);
+    expect(new Set(THEME_OPTIONS.map(({ id }) => id)).size).toBe(6);
   });
 
   it("uses classic as the compatible default and looks up each palette", () => {
@@ -73,7 +79,11 @@ describe("themeCatalog", () => {
     expect(cyber).toBeLessThan(0.01);
     expect(reef).toBeGreaterThan(0.09);
     expect(reef).toBeLessThan(0.18);
-    expect(new Set(THEME_OPTIONS.map(({ pageBackground }) => pageBackground)).size).toBe(3);
+    expect(relativeLuminance(getThemePalette("clear").background)).toBeGreaterThan(0.35);
+    expect(relativeLuminance(getThemePalette("clover").background)).toBeGreaterThan(0.35);
+    expect(relativeLuminance(getThemePalette("petal").background)).toBeGreaterThan(0.35);
+    expect(new Set(THEME_OPTIONS.map(({ pageBackground }) => pageBackground)).size).toBe(6);
+    expect(new Set(THEME_OPTIONS.map(({ palette }) => palette.background)).size).toBe(6);
   });
 
   it("gives every monster shape its own body color in every theme", () => {
@@ -93,6 +103,9 @@ describe("themeCatalog", () => {
       "#d61f2c",
       "#ff5a1f",
       "#ff6b5e",
+      "#b91c1c",
+      "#b91c1c",
+      "#9f1239",
     ]);
 
     const nonLethalTokens: readonly (keyof GamePalette)[] = PALETTE_TOKENS.filter(
@@ -135,7 +148,14 @@ describe("themeCatalog", () => {
   });
 
   it("restricts theme ids to the supported union", () => {
-    const supportedIds: GameThemeId[] = ["classic", "neon", "ocean"];
+    const supportedIds: GameThemeId[] = [
+      "classic",
+      "neon",
+      "ocean",
+      "clear",
+      "clover",
+      "petal",
+    ];
     expect(THEME_OPTIONS.map(({ id }) => id)).toEqual(supportedIds);
   });
 });

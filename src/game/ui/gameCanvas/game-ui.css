@@ -147,6 +147,8 @@
 
 .game-menu {
   width: min(var(--game-menu-width), calc(100% - var(--game-space-md)));
+  max-height: calc(100% - var(--game-space-md));
+  overflow-y: auto;
   padding: var(--game-space-md);
   border: var(--game-border);
   background: var(--game-surface);
