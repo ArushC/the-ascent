@@ -107,6 +107,7 @@ export function GameMenu({
               controls={controls}
               dailyMenu={dailyMenu}
             />
+            <p><a href="/play-guide.html" style={{ color: "inherit" }}>How to play The Ascent</a></p>
           </>
         ) : (
           <GameMenuActions actions={getMenuActions(phase, controls)} />
