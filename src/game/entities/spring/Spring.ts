@@ -108,12 +108,16 @@ export function drawPlatformSpring(
   if (visuals.isActive) {
     ctx.save();
     ctx.globalAlpha = visuals.platformFlashAlpha;
-    ctx.fillStyle = palette?.accent ?? SPRING_PLATFORM_FLASH_COLOR;
+    ctx.fillStyle = palette?.springFlash ?? SPRING_PLATFORM_FLASH_COLOR;
     ctx.fillRect(platform.x, platform.y, platform.width, platform.height);
     ctx.restore();
   }
 
-  ctx.fillStyle = palette?.accent ?? visuals.springColor;
+  ctx.fillStyle = palette
+    ? visuals.isActive
+      ? palette.springActive
+      : palette.springRest
+    : visuals.springColor;
   ctx.fillRect(
     springBounds.left,
     platform.y - visuals.springHeight,
@@ -124,7 +128,7 @@ export function drawPlatformSpring(
   if (visuals.isActive) {
     ctx.save();
     ctx.globalAlpha = visuals.activationRatio;
-    ctx.strokeStyle = palette?.accent ?? SPRING_ACTIVE_COLOR;
+    ctx.strokeStyle = palette?.springActive ?? SPRING_ACTIVE_COLOR;
     ctx.lineWidth = SPRING_BURST_LINE_WIDTH;
     ctx.beginPath();
     ctx.moveTo(

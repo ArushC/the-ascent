@@ -2,10 +2,17 @@ import type { GamePalette } from "../themeCatalog/themeCatalog";
 
 const SWATCH_ORDER: readonly (keyof GamePalette)[] = [
   "background",
-  "platform",
   "player",
-  "hazard",
-  "accent",
+  "platformStatic",
+  "platformHorizontal",
+  "platformVertical",
+  "platformDiagonal",
+  "monsterHorizontal",
+  "monsterCircular",
+  "monsterTriangular",
+  "danger",
+  "powerupFill",
+  "powerupOutline",
 ];
 
 export function getPalettePreviewSwatches(

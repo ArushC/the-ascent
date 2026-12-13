@@ -62,7 +62,7 @@ export class CircularMonster implements CircularMonsterEntity {
     const radius = outerRadius - spikeSize;
 
     // Evenly spaced spikes make the orbiting circle read as a hazard.
-    ctx.fillStyle = palette?.hazard ?? MONSTER_SPIKE_COLOR;
+    ctx.fillStyle = palette?.danger ?? MONSTER_SPIKE_COLOR;
     for (let index = 0; index < 8; index += 1) {
       const angle = (index / 8) * 2 * Math.PI;
       const baseLeftAngle = angle - 0.16;
@@ -79,7 +79,7 @@ export class CircularMonster implements CircularMonsterEntity {
       );
     }
 
-    ctx.fillStyle = palette?.hazard ?? CIRCULAR_MONSTER_COLOR;
+    ctx.fillStyle = palette?.monsterCircular ?? CIRCULAR_MONSTER_COLOR;
     ctx.beginPath();
     ctx.arc(centerX, centerY, radius, 0, 2 * Math.PI);
     ctx.fill();

@@ -68,7 +68,7 @@ export class TriangularPathMonster implements TriangularPathMonsterEntity {
     const leftX = this.x + spikeSize;
 
     // A spike on each corner reinforces the triangular monster silhouette.
-    ctx.fillStyle = palette?.hazard ?? MONSTER_SPIKE_COLOR;
+    ctx.fillStyle = palette?.danger ?? MONSTER_SPIKE_COLOR;
     drawMonsterSpike(
       ctx,
       this.x + this.width / 2,
@@ -97,7 +97,7 @@ export class TriangularPathMonster implements TriangularPathMonsterEntity {
       bottomY,
     );
 
-    ctx.fillStyle = palette?.hazard ?? TRIANGULAR_PATH_MONSTER_COLOR;
+    ctx.fillStyle = palette?.monsterTriangular ?? TRIANGULAR_PATH_MONSTER_COLOR;
     ctx.beginPath();
     ctx.moveTo(topX, topY);
     ctx.lineTo(rightX, bottomY);

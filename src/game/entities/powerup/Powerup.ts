@@ -76,8 +76,8 @@ export function drawPowerup(
   const innerRadius = outerRadius * POWERUP_STAR_INNER_RADIUS_RATIO;
 
   ctx.save();
-  ctx.fillStyle = palette?.accent ?? POWERUP_STAR_FILL;
-  ctx.strokeStyle = palette?.player ?? POWERUP_STAR_STROKE;
+  ctx.fillStyle = palette?.powerupFill ?? POWERUP_STAR_FILL;
+  ctx.strokeStyle = palette?.powerupOutline ?? POWERUP_STAR_STROKE;
   ctx.lineWidth = 2;
   ctx.beginPath();
 

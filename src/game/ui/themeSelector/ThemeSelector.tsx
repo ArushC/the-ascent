@@ -76,5 +76,5 @@ function PalettePreviewSwatches({ colors }: { colors: readonly string[] }) {
 function buildThemeAriaLabel(option: GameThemeOption): string {
   const { palette } = option;
 
-  return `${option.label} theme: ${palette.background} background, ${palette.player} player, ${palette.platform} platform, ${palette.hazard} hazard, ${palette.accent} accent`;
+  return `${option.label} theme: ${palette.background} background, ${palette.player} player, ${palette.platformStatic} static platform, ${palette.danger} danger details, ${palette.powerupFill} power-up`;
 }

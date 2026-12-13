@@ -30,7 +30,6 @@ button.game-powerup-panel {
 }
 
 .game-powerup-panel.is-armed {
-  --game-powerup-armed-color: #ffd84a;
   --game-powerup-armed-glyph-size: 1.1em;
   --game-powerup-armed-glyph-border-width: 0.15em;
   --game-powerup-armed-glyph-glow: 0 0 0.4em currentColor;

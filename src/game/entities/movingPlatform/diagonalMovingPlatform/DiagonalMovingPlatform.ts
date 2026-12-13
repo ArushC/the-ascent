@@ -75,7 +75,7 @@ export class DiagonalMovingPlatform implements DiagonalMovingPlatformEntity {
   }
 
   draw(ctx: CanvasRenderingContext2D, palette?: GamePalette): void {
-    ctx.fillStyle = palette?.platform ?? DIAGONAL_MOVING_PLATFORM_COLOR;
+    ctx.fillStyle = palette?.platformDiagonal ?? DIAGONAL_MOVING_PLATFORM_COLOR;
     ctx.fillRect(this.x, this.y, this.width, this.height);
     drawPlatformSpring(ctx, this, palette);
     drawPlatformPowerup(ctx, this, palette);

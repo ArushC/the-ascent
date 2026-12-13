@@ -27,8 +27,11 @@
   --game-border-width: 0.125em;
   --game-border: var(--game-border-width) solid var(--game-text);
   --game-border-muted-width: 0.0625em;
-  --game-border-muted: var(--game-border-muted-width) solid #737373;
+  --game-border-muted-color: #737373;
+  --game-border-muted: var(--game-border-muted-width) solid
+    var(--game-border-muted-color);
   --game-backdrop: rgba(0, 0, 0, 0.6);
+  --game-notice-bg: rgba(0, 0, 0, 0.65);
   --game-space-xs: 0.15em;
   --game-space-sm: 0.75em;
   --game-space-md: 1.5em;
@@ -42,7 +45,8 @@
   --game-detail-weight: 400;
   --game-title-size: 2em;
   --game-icon-size: 1.5em;
-  --game-shadow: 0 0.0625em 0.125em black;
+  --game-shadow-color: black;
+  --game-shadow: 0 0.0625em 0.125em var(--game-shadow-color);
   --game-paused-opacity: 0.65;
   --game-disabled-opacity: 0.5;
   box-shadow: inset 0 0 0 var(--game-border-width) var(--game-text);
@@ -73,7 +77,7 @@
   z-index: 1;
   padding: 0.35em 0.6em;
   border-radius: 999px;
-  background: rgba(0, 0, 0, 0.65);
+  background: var(--game-notice-bg);
   color: var(--game-text);
   font-size: var(--game-detail-size);
   pointer-events: none;

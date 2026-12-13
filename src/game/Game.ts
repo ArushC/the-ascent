@@ -43,7 +43,6 @@ import {
   resolvePlatformLanding,
 } from "./systems/collisionSystem/CollisionSystem";
 import {
-  ASCENDED_CLEAR_COLOR,
   createAscensionUiState,
   createAscensionState,
   hasAscensionUiChanged,
@@ -569,7 +568,7 @@ export class Game {
     const { ctx, canvas } = this;
 
     ctx.fillStyle = this.getAscensionUiState().messageReady
-      ? ASCENDED_CLEAR_COLOR
+      ? this.palette.ascendedBackground
       : this.palette.background;
     ctx.fillRect(0, 0, canvas.width, canvas.height);
 

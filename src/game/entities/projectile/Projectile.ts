@@ -31,7 +31,7 @@ export class Projectile {
   }
 
   draw(ctx: CanvasRenderingContext2D, palette?: GamePalette): void {
-    ctx.fillStyle = palette?.accent ?? PROJECTILE_COLOR;
+    ctx.fillStyle = palette?.projectile ?? PROJECTILE_COLOR;
     ctx.fillRect(this.x, this.y, this.width, this.height);
   }
 }
