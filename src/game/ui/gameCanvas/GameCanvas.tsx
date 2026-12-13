@@ -12,6 +12,7 @@ import { HelpMenu } from "../helpMenu/HelpMenu";
 import { GameMenu, type GameMenuPhase } from "../gameMenu/GameMenu";
 import { getOrCreatePlayerId } from "../../leaderboard/playerIdentity/playerIdentity";
 import { useGameOverLeaderboard } from "../../leaderboard/useGameOverLeaderboard/useGameOverLeaderboard";
+import { DAILY_CHALLENGE_ENABLED } from "../../dailyChallenge/dailyChallengeEnabled/dailyChallengeEnabled";
 import { useDailyChallenge } from "../../dailyChallenge/useDailyChallenge/useDailyChallenge";
 import {
   getThemeOption,
@@ -267,7 +268,9 @@ export function GameCanvas({ width, height }: GameCanvasProps) {
             dailyChallengeState={dailyChallengeState}
             runMode={ui.runMode}
             leaderboardTitle={
-              ui.runMode === "daily" ? "Today’s Daily Runs" : "Your Top Scores"
+              DAILY_CHALLENGE_ENABLED && ui.runMode === "daily"
+                ? "Today’s Daily Runs"
+                : "Your Top Scores"
             }
             selectedThemeId={selectedThemeId}
             onThemeSelect={handleThemeSelect}

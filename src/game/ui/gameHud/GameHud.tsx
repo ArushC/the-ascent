@@ -1,4 +1,5 @@
 import type { GamePhase, GameUiState } from "../../Game";
+import { DAILY_CHALLENGE_ENABLED } from "../../dailyChallenge/dailyChallengeEnabled/dailyChallengeEnabled";
 import {
   PowerupPanel,
   type PowerupInputModality,
@@ -35,7 +36,9 @@ export function GameHud({
     <>
       <GameStatusBar
         score={score}
-        dailyTitle={runMode === "daily" ? dailyTitle : null}
+        dailyTitle={
+          DAILY_CHALLENGE_ENABLED && runMode === "daily" ? dailyTitle : null
+        }
         isPaused={isPaused}
         canOpenMenu={phase === "playing"}
         onOpenMenu={onOpenMenu}
