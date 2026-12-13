@@ -4,6 +4,8 @@
 
 The Ascent is a vertical arcade platformer built with React, TypeScript, and Vite. It includes a local leaderboard API backed by SQLite for submitted scores and personal bests.
 
+[Play The Ascent in your browser](https://p01--the-ascent--466m6q6lf2td.code.run/) · [How to play](https://p01--the-ascent--466m6q6lf2td.code.run/play-guide.html)
+
 ## Stack
 
 - React, TypeScript, and Vite for the browser game
